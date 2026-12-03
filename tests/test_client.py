@@ -180,19 +180,19 @@ async def test_refresh_reconnects_without_going_unavailable(simulator, session) 
 async def test_one_connection_at_a_time(simulator, session) -> None:
     """Reconnects close the old connection first: the controller accepts only four."""
     sim = simulator()
+    opened: list[aiohttp.ClientWebSocketResponse] = []
+    ws_connect = session.ws_connect
+
+    async def tracking_ws_connect(*args, **kwargs):
+        assert all(ws.closed for ws in opened), "a new connection while another is open"
+        ws = await ws_connect(*args, **kwargs)
+        opened.append(ws)
+        return ws
+
+    session.ws_connect = tracking_ws_connect
     client = client_for(sim, session, refresh_interval=0.2)
     await client.connect()
     await asyncio.sleep(1.5)
     await client.close()
-    open_connections: set[str] = set()
-    logins = 0
-    for line in sim.output().splitlines():
-        address = line.split(" ")[1].rstrip(":")
-        if "connected, challenge" in line:
-            open_connections.add(address)
-            logins += 1
-            assert len(open_connections) == 1
-        elif line.endswith(": disconnected"):
-            open_connections.discard(address)
-    assert logins >= 3
-    assert not open_connections
+    assert len(opened) >= 3
+    assert all(ws.closed for ws in opened)
