@@ -84,7 +84,12 @@ Language: English for code, comments, commits and documentation.
   every user-visible change. The release body is shown in Home Assistant's update entity; put required user
   actions first.
 - Marketplace requirements: `hacs.json` in the root, brand images in `custom_components/ospa_compactcontrol/brand/`
-  (`icon.png` 256×256, `icon@2x.png` 512×512, no Ospa logo), HACS action and hassfest passing without ignores.
+  (`icon.png` 256×256, `icon@2x.png` 512×512, `dark_` variants; no Ospa logo), HACS action and hassfest passing
+  without ignores.
+- The brand icons are the app icon of the maintainer's app Lido (`Lido/AppIcon.icon`: own wave artwork, no SF
+  Symbol, no Ospa logo), rendered with Icon Composer's `ictool` (`--platform iOS --rendition Default|Dark --width
+  512 --height 512 --scale 2`), trimmed to the shape and scaled to 256 and 512 pixels. Re-render them when Lido's
+  icon changes.
   Publisher documentation: <https://contributors.home-assistant.io/marketplace/>.
 
 ## Working with the maintainer
