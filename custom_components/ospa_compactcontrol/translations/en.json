@@ -1,0 +1,228 @@
+{
+  "config": {
+    "flow_title": "{host}",
+    "step": {
+      "user": {
+        "description": "Enter the address of your Ospa-CompactControl Web S. Most controllers have no password.",
+        "data": {
+          "host": "Host",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "IP address or host name of the controller. A DHCP reservation in your router keeps it stable.",
+          "password": "Leave empty if the controller's web app opens without a login."
+        }
+      },
+      "discovery_confirm": {
+        "description": "An Ospa-CompactControl was found at {host}. Set it up?",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Leave empty if the controller's web app opens without a login."
+        }
+      },
+      "reauth_confirm": {
+        "description": "The controller at {host} refused the password. Enter the current one.",
+        "data": {
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "description": "Change the address or the password of the controller.",
+        "data": {
+          "host": "Host",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect. Check the address, and that no more than three other apps are connected: the controller accepts four connections.",
+      "invalid_auth": "The controller refused the password.",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This controller is already set up.",
+      "reauth_successful": "The password was updated.",
+      "reconfigure_successful": "The controller was updated.",
+      "unknown": "Unexpected error"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_temperature": {
+        "name": "Water temperature"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "redox": {
+        "name": "Redox"
+      },
+      "chlorine": {
+        "name": "Chlorine"
+      },
+      "target_ph": {
+        "name": "Target pH"
+      },
+      "target_redox": {
+        "name": "Target redox"
+      },
+      "target_chlorine": {
+        "name": "Target chlorine"
+      }
+    },
+    "binary_sensor": {
+      "filter_pump_running": {
+        "name": "Filter pump"
+      },
+      "heating": {
+        "name": "Heating"
+      },
+      "fresh_water_valve": {
+        "name": "Fresh water refill"
+      },
+      "gutter_cleaning": {
+        "name": "Gutter cleaning"
+      },
+      "half_load": {
+        "name": "Half load"
+      },
+      "water_values_valid": {
+        "name": "Water values valid"
+      },
+      "any_fault": {
+        "name": "Fault"
+      },
+      "any_warning": {
+        "name": "Warning"
+      },
+      "leak_detected": {
+        "name": "Leak detected"
+      },
+      "low_flow_shutdown": {
+        "name": "Shutdown due to low flow"
+      },
+      "fresh_water_limit_exceeded": {
+        "name": "Fresh water limit exceeded"
+      },
+      "aqua_stop_test_1_failed": {
+        "name": "Aqua Stop test 1 failed"
+      },
+      "aqua_stop_test_2_failed": {
+        "name": "Aqua Stop test 2 failed"
+      },
+      "ph_too_low": {
+        "name": "pH too low"
+      },
+      "ph_too_high": {
+        "name": "pH too high"
+      },
+      "redox_too_low": {
+        "name": "Redox too low"
+      },
+      "redox_too_high": {
+        "name": "Redox too high"
+      },
+      "chlorine_too_low": {
+        "name": "Chlorine too low"
+      },
+      "chlorine_too_high": {
+        "name": "Chlorine too high"
+      },
+      "measuring_cell_low_flow": {
+        "name": "Low flow at measuring cell"
+      },
+      "circulation_too_low": {
+        "name": "Circulation too low"
+      },
+      "filter_pump_fault": {
+        "name": "Filter pump fault"
+      },
+      "dry_run_protection": {
+        "name": "Dry-run protection"
+      },
+      "backwash_stopped": {
+        "name": "Backwash stopped"
+      },
+      "cover_timeout": {
+        "name": "Cover timeout"
+      },
+      "electrolysis_too_cold": {
+        "name": "Too cold for electrolysis"
+      },
+      "electrolysis_1_fault": {
+        "name": "Electrolysis 1 fault"
+      },
+      "electrolysis_2_fault": {
+        "name": "Electrolysis 2 fault"
+      },
+      "electrolysis_3_fault": {
+        "name": "Electrolysis 3 fault"
+      },
+      "electrolysis_4_fault": {
+        "name": "Electrolysis 4 fault"
+      },
+      "electrolysis_1_communication_error": {
+        "name": "Electrolysis 1 communication error"
+      },
+      "electrolysis_2_communication_error": {
+        "name": "Electrolysis 2 communication error"
+      },
+      "electrolysis_3_communication_error": {
+        "name": "Electrolysis 3 communication error"
+      },
+      "electrolysis_4_communication_error": {
+        "name": "Electrolysis 4 communication error"
+      },
+      "analog_module_communication_error": {
+        "name": "Analog module communication error"
+      },
+      "filter_control_communication_error": {
+        "name": "Filter control communication error"
+      },
+      "aqua_stop_communication_error": {
+        "name": "Aqua Stop communication error"
+      },
+      "cover_control_communication_error": {
+        "name": "Cover control communication error"
+      },
+      "light_module_communication_error": {
+        "name": "Light module communication error"
+      },
+      "electrolysis_1_low_salt": {
+        "name": "Electrolysis 1 low salt"
+      },
+      "electrolysis_2_low_salt": {
+        "name": "Electrolysis 2 low salt"
+      },
+      "electrolysis_3_low_salt": {
+        "name": "Electrolysis 3 low salt"
+      },
+      "electrolysis_4_low_salt": {
+        "name": "Electrolysis 4 low salt"
+      },
+      "ph_plus_low": {
+        "name": "pH plus low"
+      },
+      "ph_minus_low": {
+        "name": "pH minus low"
+      },
+      "chlorine_supply_low": {
+        "name": "Chlorine supply low"
+      },
+      "flocculant_low": {
+        "name": "Flocculant low"
+      },
+      "ph_plus_empty": {
+        "name": "pH plus empty"
+      },
+      "ph_minus_empty": {
+        "name": "pH minus empty"
+      },
+      "chlorine_supply_empty": {
+        "name": "Chlorine supply empty"
+      }
+    }
+  }
+}

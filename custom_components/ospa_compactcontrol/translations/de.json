@@ -1,0 +1,228 @@
+{
+  "config": {
+    "flow_title": "{host}",
+    "step": {
+      "user": {
+        "description": "Gib die Adresse deiner Ospa-CompactControl Web S ein. Die meisten Steuerungen haben kein Passwort.",
+        "data": {
+          "host": "Host",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der Steuerung. Eine DHCP-Reservierung im Router hält sie stabil.",
+          "password": "Leer lassen, wenn sich die Web-App der Steuerung ohne Anmeldung öffnet."
+        }
+      },
+      "discovery_confirm": {
+        "description": "Unter {host} wurde eine Ospa-CompactControl gefunden. Einrichten?",
+        "data": {
+          "password": "Passwort"
+        },
+        "data_description": {
+          "password": "Leer lassen, wenn sich die Web-App der Steuerung ohne Anmeldung öffnet."
+        }
+      },
+      "reauth_confirm": {
+        "description": "Die Steuerung unter {host} hat das Passwort abgelehnt. Gib das aktuelle ein.",
+        "data": {
+          "password": "Passwort"
+        }
+      },
+      "reconfigure": {
+        "description": "Ändere die Adresse oder das Passwort der Steuerung.",
+        "data": {
+          "host": "Host",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen. Prüfe die Adresse und dass höchstens drei andere Apps verbunden sind: Die Steuerung erlaubt vier Verbindungen.",
+      "invalid_auth": "Die Steuerung hat das Passwort abgelehnt.",
+      "unknown": "Unerwarteter Fehler"
+    },
+    "abort": {
+      "already_configured": "Diese Steuerung ist bereits eingerichtet.",
+      "reauth_successful": "Das Passwort wurde aktualisiert.",
+      "reconfigure_successful": "Die Steuerung wurde aktualisiert.",
+      "unknown": "Unerwarteter Fehler"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_temperature": {
+        "name": "Wassertemperatur"
+      },
+      "ph": {
+        "name": "pH-Wert"
+      },
+      "redox": {
+        "name": "Redox"
+      },
+      "chlorine": {
+        "name": "Chlor"
+      },
+      "target_ph": {
+        "name": "pH-Sollwert"
+      },
+      "target_redox": {
+        "name": "Redox-Sollwert"
+      },
+      "target_chlorine": {
+        "name": "Chlor-Sollwert"
+      }
+    },
+    "binary_sensor": {
+      "filter_pump_running": {
+        "name": "Filterpumpe"
+      },
+      "heating": {
+        "name": "Heizung"
+      },
+      "fresh_water_valve": {
+        "name": "Frischwassernachspeisung"
+      },
+      "gutter_cleaning": {
+        "name": "Rinnenreinigung"
+      },
+      "half_load": {
+        "name": "Halblast"
+      },
+      "water_values_valid": {
+        "name": "Wasserwerte gültig"
+      },
+      "any_fault": {
+        "name": "Störung"
+      },
+      "any_warning": {
+        "name": "Warnung"
+      },
+      "leak_detected": {
+        "name": "Leckage erkannt"
+      },
+      "low_flow_shutdown": {
+        "name": "Abschaltung wegen Durchflussmangel"
+      },
+      "fresh_water_limit_exceeded": {
+        "name": "Maximale Frischwassernachspeisung überschritten"
+      },
+      "aqua_stop_test_1_failed": {
+        "name": "Aqua-Stop-Test 1 fehlgeschlagen"
+      },
+      "aqua_stop_test_2_failed": {
+        "name": "Aqua-Stop-Test 2 fehlgeschlagen"
+      },
+      "ph_too_low": {
+        "name": "pH-Wert zu niedrig"
+      },
+      "ph_too_high": {
+        "name": "pH-Wert zu hoch"
+      },
+      "redox_too_low": {
+        "name": "Redox zu niedrig"
+      },
+      "redox_too_high": {
+        "name": "Redox zu hoch"
+      },
+      "chlorine_too_low": {
+        "name": "Chlor zu niedrig"
+      },
+      "chlorine_too_high": {
+        "name": "Chlor zu hoch"
+      },
+      "measuring_cell_low_flow": {
+        "name": "Durchflussmangel Messzelle"
+      },
+      "circulation_too_low": {
+        "name": "Umwälzung zu gering"
+      },
+      "filter_pump_fault": {
+        "name": "Störung Filterpumpe"
+      },
+      "dry_run_protection": {
+        "name": "Trockenlaufschutz"
+      },
+      "backwash_stopped": {
+        "name": "Rückspülung abgebrochen"
+      },
+      "cover_timeout": {
+        "name": "Zeitüberschreitung Abdeckung"
+      },
+      "electrolysis_too_cold": {
+        "name": "Zu kalt für Elektrolyse"
+      },
+      "electrolysis_1_fault": {
+        "name": "Störung Elektrolyse 1"
+      },
+      "electrolysis_2_fault": {
+        "name": "Störung Elektrolyse 2"
+      },
+      "electrolysis_3_fault": {
+        "name": "Störung Elektrolyse 3"
+      },
+      "electrolysis_4_fault": {
+        "name": "Störung Elektrolyse 4"
+      },
+      "electrolysis_1_communication_error": {
+        "name": "Kommunikationsfehler Elektrolyse 1"
+      },
+      "electrolysis_2_communication_error": {
+        "name": "Kommunikationsfehler Elektrolyse 2"
+      },
+      "electrolysis_3_communication_error": {
+        "name": "Kommunikationsfehler Elektrolyse 3"
+      },
+      "electrolysis_4_communication_error": {
+        "name": "Kommunikationsfehler Elektrolyse 4"
+      },
+      "analog_module_communication_error": {
+        "name": "Kommunikationsfehler Analogmodul"
+      },
+      "filter_control_communication_error": {
+        "name": "Kommunikationsfehler Filtersteuerung"
+      },
+      "aqua_stop_communication_error": {
+        "name": "Kommunikationsfehler Aqua Stop"
+      },
+      "cover_control_communication_error": {
+        "name": "Kommunikationsfehler Abdeckungssteuerung"
+      },
+      "light_module_communication_error": {
+        "name": "Kommunikationsfehler Lichtmodul"
+      },
+      "electrolysis_1_low_salt": {
+        "name": "Salz nachfüllen Elektrolyse 1"
+      },
+      "electrolysis_2_low_salt": {
+        "name": "Salz nachfüllen Elektrolyse 2"
+      },
+      "electrolysis_3_low_salt": {
+        "name": "Salz nachfüllen Elektrolyse 3"
+      },
+      "electrolysis_4_low_salt": {
+        "name": "Salz nachfüllen Elektrolyse 4"
+      },
+      "ph_plus_low": {
+        "name": "pH-Plus geht zur Neige"
+      },
+      "ph_minus_low": {
+        "name": "pH-Minus geht zur Neige"
+      },
+      "chlorine_supply_low": {
+        "name": "Chlor geht zur Neige"
+      },
+      "flocculant_low": {
+        "name": "Flockungsmittel geht zur Neige"
+      },
+      "ph_plus_empty": {
+        "name": "pH-Plus leer"
+      },
+      "ph_minus_empty": {
+        "name": "pH-Minus leer"
+      },
+      "chlorine_supply_empty": {
+        "name": "Chlor leer"
+      }
+    }
+  }
+}

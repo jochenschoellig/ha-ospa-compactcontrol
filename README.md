@@ -12,8 +12,8 @@ chlorine, faults and warnings, filter pump, light and target temperature, over t
 
 ## Status
 
-**In development, not usable yet.** The client is done and tested against a simulated controller; the config flow
-and the entities follow. The first release will only read.
+**In development.** The first version only reads: water temperature, pH, redox, chlorine and their targets, filter
+pump, heating, fresh water refill, faults and warnings. Controls (target temperature, light, filter pump) follow.
 
 ## Safety
 
@@ -33,6 +33,7 @@ the API repository (`vendor/`).
 uv sync
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
+scripts/develop --simulator   # Home Assistant on http://localhost:8123 with a simulated controller
 ```
 
 See [AGENTS.md](AGENTS.md) for the layout and the rules.

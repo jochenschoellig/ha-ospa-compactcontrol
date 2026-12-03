@@ -1,7 +1,15 @@
 {
   "domain": "ospa_compactcontrol",
   "name": "Ospa CompactControl",
-  "codeowners": ["@jochenschoellig"],
+  "codeowners": [
+    "@jochenschoellig"
+  ],
+  "config_flow": true,
+  "dhcp": [
+    {
+      "hostname": "ospamessstation*"
+    }
+  ],
   "documentation": "https://github.com/jochenschoellig/ha-ospa-compactcontrol",
   "integration_type": "device",
   "iot_class": "local_push",

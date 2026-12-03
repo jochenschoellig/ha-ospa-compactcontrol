@@ -1,0 +1,95 @@
+"""Sensors and binary sensors with the simulator's values."""
+
+import asyncio
+
+import pytest
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.ospa_compactcontrol.const import DOMAIN
+from custom_components.ospa_compactcontrol.ospa import FilterOverride, set_filter_override
+
+pytestmark = pytest.mark.usefixtures("enable_custom_integrations", "socket_enabled")
+
+# The simulator's installation is called "Schwimmbad", which names the entities.
+WATER_TEMPERATURE = "sensor.schwimmbad_water_temperature"
+PH = "sensor.schwimmbad_ph"
+FILTER_PUMP = "binary_sensor.schwimmbad_filter_pump"
+FAULT = "binary_sensor.schwimmbad_fault"
+
+
+async def setup(hass: HomeAssistant, data: dict) -> MockConfigEntry:
+    entry = MockConfigEntry(domain=DOMAIN, data=data)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def unload(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def wait_for_state(hass: HomeAssistant, entity_id: str, check) -> None:
+    async with asyncio.timeout(5):
+        while not check(hass.states.get(entity_id)):
+            await asyncio.sleep(0.05)
+
+
+async def test_winter_water_values_unavailable(
+    hass: HomeAssistant, simulator, mock_entry_data
+) -> None:
+    entry = await setup(hass, mock_entry_data(simulator()))
+    assert hass.states.get(WATER_TEMPERATURE).state == STATE_UNAVAILABLE
+    assert hass.states.get(PH).state == STATE_UNAVAILABLE
+    assert hass.states.get(FILTER_PUMP).state == STATE_OFF
+    assert hass.states.get(FAULT).state == STATE_OFF
+    assert hass.states.get("sensor.schwimmbad_target_ph").state not in (STATE_UNAVAILABLE, None)
+    await unload(hass, entry)
+
+
+async def test_summer_water_values(hass: HomeAssistant, simulator, mock_entry_data) -> None:
+    entry = await setup(hass, mock_entry_data(simulator(summer=True)))
+    temperature = hass.states.get(WATER_TEMPERATURE)
+    assert temperature.attributes["unit_of_measurement"] == "°C"
+    assert 20 < float(temperature.state) < 30
+    assert 6 < float(hass.states.get(PH).state) < 8
+    assert hass.states.get(FILTER_PUMP).state == STATE_ON
+    await unload(hass, entry)
+
+
+async def test_pump_start_makes_water_values_available(
+    hass: HomeAssistant, simulator, mock_entry_data
+) -> None:
+    entry = await setup(hass, mock_entry_data(simulator()))
+    # The integration itself sends no commands yet; switch the simulated pump through the client.
+    await entry.runtime_data.client.write(set_filter_override(FilterOverride.ON))
+    await wait_for_state(hass, FILTER_PUMP, lambda s: s.state == STATE_ON)
+    await wait_for_state(hass, WATER_TEMPERATURE, lambda s: s.state != STATE_UNAVAILABLE)
+    await unload(hass, entry)
+
+
+async def test_disconnect_makes_entities_unavailable(
+    hass: HomeAssistant, simulator, mock_entry_data
+) -> None:
+    sim = simulator()
+    entry = await setup(hass, mock_entry_data(sim))
+    sim.stop()
+    await wait_for_state(hass, FILTER_PUMP, lambda s: s.state == STATE_UNAVAILABLE)
+    await unload(hass, entry)
+
+
+async def test_entities_and_registry(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, simulator, mock_entry_data
+) -> None:
+    entry = await setup(hass, mock_entry_data(simulator()))
+    entries = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    keys = {e.unique_id.removeprefix(f"{entry.entry_id}_") for e in entries}
+    assert {"water_temperature", "ph", "redox", "chlorine", "any_fault", "ph_minus_empty"} <= keys
+    assert "gutter_cleaning" not in keys  # the simulated installation has no surge tank
+    rare = entity_registry.async_get("binary_sensor.schwimmbad_electrolysis_2_fault")
+    assert rare.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    await unload(hass, entry)

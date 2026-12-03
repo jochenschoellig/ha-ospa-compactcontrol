@@ -1,0 +1,36 @@
+#!/bin/sh
+# Start a Home Assistant for development on http://localhost:8123, with this integration.
+#
+#   scripts/develop              Home Assistant only
+#   scripts/develop --simulator  also the simulated controller on 127.0.0.1 (pump running)
+#
+# The configuration lives in config/ (ignored by Git). Delete the folder to start over.
+# Stop with Ctrl-C. Home Assistant holds one of the controller's four connections while it runs.
+set -e
+cd "$(dirname "$0")/.."
+
+mkdir -p config/custom_components
+ln -sfn ../../custom_components/ospa_compactcontrol config/custom_components/ospa_compactcontrol
+if [ ! -f config/configuration.yaml ]; then
+  cat > config/configuration.yaml <<'YAML'
+# A lean set instead of default_config: no Bluetooth, cameras or media on a Mac.
+frontend:
+config:
+history:
+logbook:
+
+logger:
+  default: info
+  logs:
+    custom_components.ospa_compactcontrol: debug
+YAML
+fi
+
+if [ "$1" = "--simulator" ]; then
+  python3 -I vendor/ospa-compactcontrol-api/simulator/ospa_simulator.py --summer > config/simulator.log 2>&1 &
+  SIMULATOR=$!
+  trap 'kill $SIMULATOR 2>/dev/null' EXIT INT TERM
+  echo "Simulator on 127.0.0.1:56525, log in config/simulator.log. Set up the integration with host 127.0.0.1."
+fi
+
+uv run hass --config config

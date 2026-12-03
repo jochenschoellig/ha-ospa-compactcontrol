@@ -1,0 +1,44 @@
+{
+  "entity": {
+    "sensor": {
+      "redox": {
+        "default": "mdi:flash-triangle-outline"
+      },
+      "target_redox": {
+        "default": "mdi:flash-triangle-outline"
+      },
+      "chlorine": {
+        "default": "mdi:flask-outline"
+      },
+      "target_chlorine": {
+        "default": "mdi:flask-outline"
+      }
+    },
+    "binary_sensor": {
+      "filter_pump_running": {
+        "default": "mdi:pump-off",
+        "state": {
+          "on": "mdi:pump"
+        }
+      },
+      "fresh_water_valve": {
+        "default": "mdi:water-off-outline",
+        "state": {
+          "on": "mdi:water-plus-outline"
+        }
+      },
+      "gutter_cleaning": {
+        "default": "mdi:broom"
+      },
+      "half_load": {
+        "default": "mdi:speedometer-slow"
+      },
+      "water_values_valid": {
+        "default": "mdi:test-tube-off",
+        "state": {
+          "on": "mdi:test-tube"
+        }
+      }
+    }
+  }
+}

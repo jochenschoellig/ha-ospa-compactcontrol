@@ -96,3 +96,13 @@ def load_messages(name: str) -> list[dict[str, Any]]:
     """The frames of an example from examples/messages, as dicts with t, dir and data."""
     lines = (MESSAGES / name).read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line.strip()]
+
+
+@pytest.fixture
+def mock_entry_data() -> Callable[[Simulator], dict[str, Any]]:
+    """Config entry data that points to a simulator."""
+
+    def data(sim: Simulator, password: str = "") -> dict[str, Any]:
+        return {"host": sim.host, "password": password, "port": sim.port}
+
+    return data

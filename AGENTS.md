@@ -13,6 +13,7 @@ not affiliated with Ospa.
 | Distribution | Home Assistant Marketplace (HACS), not Home Assistant core; no separate PyPI package for now |
 | `iot_class` | `local_push`: one WebSocket, `ws://<host>:56525/user` |
 | Dependencies | none beyond Home Assistant (the client uses aiohttp) |
+| Discovery | Only Home Assistant's DHCP discovery (hostname `ospamessstation*`). No network scan of our own, not even in the config flow (maintainer's decision, 2026-12-03) |
 
 ## Sources
 
@@ -36,7 +37,8 @@ to it. **New findings about the controller go into the API repository**, not int
 | `custom_components/ospa_compactcontrol/ospa/` | The asyncio client. **No `homeassistant` imports** (a test enforces it), so it can become a PyPI package later |
 | `ospa/datapoints.py` | **Generated** from `spec/datapoints.json`. Run `python3 scripts/sync_api.py`, never edit by hand |
 | `ospa/commands.py` | The closed list of writes. `OspaClient.write` refuses every other datapoint |
-| `tests/` | `pytest-homeassistant-custom-component`; the client tests run against the simulator |
+| `tests/` | `pytest-homeassistant-custom-component`; all tests run against the simulator |
+| `scripts/develop` | Home Assistant for development, optionally with the simulator |
 
 ## Rules
 
@@ -69,6 +71,7 @@ captures, diagnostics dumps, UDIDs or an Apple team ID. Use `192.0.2.10` in exam
 ```sh
 uv sync                                  # Python 3.14, Home Assistant and the test tools
 uv run pytest                            # starts the simulator itself
+scripts/develop [--simulator]            # Home Assistant on http://localhost:8123, config in config/
 uv run ruff check . && uv run ruff format --check .
 python3 scripts/sync_api.py --check      # generated datapoints up to date
 ```
@@ -100,10 +103,12 @@ Language: English for code, comments, commits and documentation.
 
 ## Status and open decisions
 
-- Done: repository skeleton, client (`ospa/`) with tests against the simulator.
-- Next: config flow (host, password, reauth; DHCP discovery on hostname `ospamessstation*`, the MAC address as
-  unique id, set later for manually added entries), coordinator, read-only sensors and binary sensors,
-  diagnostics. First release 0.1.0 is read-only.
+- Done: client (`ospa/`); config flow (host, password, reauth, reconfigure; DHCP discovery on hostname
+  `ospamessstation*` with the MAC address as unique id, set later for entries added by address); coordinator;
+  read-only sensors and binary sensors; diagnostics. Entity unique ids use the entry id, never the MAC address.
+- Testing at home: first `scripts/develop` on a Mac, then GitHub pre-releases installed on the maintainer's
+  Home Assistant through the Marketplace (custom repository).
+- Next: release 0.1.0 (read-only), then controls.
 - Entities (proposal, not agreed yet): sensors for water values and targets; binary sensors (`problem`) for faults
   and warnings; filter pump running. Controls: target temperature (`number`), light (`light`, scenes as effects),
   filter pump override (`select`: program, on, off; only while `filter_mode` is 2). The cover is read-only at most
