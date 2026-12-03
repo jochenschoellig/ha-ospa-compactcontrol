@@ -1,0 +1,6 @@
+{"t": 0.0, "dir": "out", "data": "{\"m_Uws1SchwimmbeckenEin\":true}"}
+{"t": 0.19, "dir": "in", "data": "{\"m_Uws1SchwimmbeckenEin\":true}"}
+{"t": 5.0, "dir": "out", "data": "{\"m_AppLichtSzene\":[4,1,0,0,0,0,0,0]}"}
+{"t": 5.2, "dir": "in", "data": "{\"m_LichtSzene\":4,\"m_AppLichtSzene\":[4,0,36,255,80,0,0,0],\"m_Uws1SchwimmbeckenDimmer\":0}"}
+{"t": 11.0, "dir": "out", "data": "{\"m_Uws1SchwimmbeckenEin\":false}"}
+{"t": 11.22, "dir": "in", "data": "{\"m_Uws1SchwimmbeckenEin\":false}"}

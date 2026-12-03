@@ -1,0 +1,69 @@
+"""The closed list of commands."""
+
+import pytest
+
+from custom_components.ospa_compactcontrol.ospa import (
+    FilterOverride,
+    OspaCommandNotAllowedError,
+    select_light_scene,
+    set_filter_override,
+    set_light,
+    set_target_temperature,
+)
+from custom_components.ospa_compactcontrol.ospa.commands import ALLOWED_DATAPOINTS
+
+
+@pytest.mark.parametrize(
+    ("celsius", "sent"),
+    [(28.2, 28.2), (28, 28.0), (28.25, 28.2), (28.31, 28.4), (3, 3.0), (38, 38.0)],
+)
+def test_target_temperature_on_the_grid(celsius: float, sent: float) -> None:
+    command = set_target_temperature(celsius)
+    assert command.datapoint == "TempSoll_1"
+    assert command.value == sent
+    assert command.is_confirmed_by(sent)
+
+
+def test_target_temperature_confirmed_by_integer_and_float() -> None:
+    assert set_target_temperature(28).is_confirmed_by(28)
+    assert set_target_temperature(28).is_confirmed_by(28.0)
+    assert not set_target_temperature(28).is_confirmed_by(28.2)
+
+
+@pytest.mark.parametrize("celsius", [2.9, 38.1, -1])
+def test_target_temperature_out_of_range(celsius: float) -> None:
+    with pytest.raises(ValueError, match="outside"):
+        set_target_temperature(celsius)
+
+
+def test_light_needs_a_light() -> None:
+    command = set_light(True)
+    command.check({"LichtVorhanden": True})
+    with pytest.raises(OspaCommandNotAllowedError):
+        command.check({"LichtVorhanden": False})
+    assert command.is_confirmed_by(True)
+    assert not command.is_confirmed_by(1)
+
+
+def test_light_scene() -> None:
+    command = select_light_scene(4)
+    assert command.value == [4, 1, 0, 0, 0, 0, 0, 0]
+    assert command.confirm == "LichtSzene"
+    assert command.is_confirmed_by(4)
+    with pytest.raises(OspaCommandNotAllowedError):
+        command.check({"DmxLichtsteuerungVorhanden": False})
+    for invalid in (-1, True, 1.5):
+        with pytest.raises(ValueError, match="invalid light scene"):
+            select_light_scene(invalid)
+
+
+def test_filter_override_only_in_timer_mode() -> None:
+    command = set_filter_override(FilterOverride.ON)
+    assert command.value == 1
+    command.check({"FilterBetriebsart": 2})
+    with pytest.raises(OspaCommandNotAllowedError):
+        command.check({"FilterBetriebsart": 1})
+
+
+def test_no_cover_command() -> None:
+    assert "AppAbdeckung" not in ALLOWED_DATAPOINTS

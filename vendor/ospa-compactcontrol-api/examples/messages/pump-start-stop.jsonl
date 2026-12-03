@@ -1,0 +1,10 @@
+{"t": 0.0, "dir": "out", "data": "{\"m_FilterpumpeVoruebergehendSchalten\":1}"}
+{"t": 0.1, "dir": "in", "data": "{\"m_FilterpumpeVoruebergehendSchalten\":1}"}
+{"t": 2.0, "dir": "in", "data": "{\"m_SbEin\":true,\"m_FilteranlageBetrieb\":true}"}
+{"t": 3.0, "dir": "in", "data": "{\"m_TempIst_1_2\":21.0,\"m_RedoxIst\":711,\"m_pHIst\":6.84,\"m_ChlorIst\":0.04,\"m_WasserwerteGueltig\":true}"}
+{"t": 4.0, "dir": "in", "data": "{\"m_TempIst_1_2\":20.6}"}
+{"t": 5.0, "dir": "in", "data": "{\"m_pHIst\":6.85,\"m_TempIst_1_2\":20.1}"}
+{"t": 1740.0, "dir": "out", "data": "{\"m_FilterpumpeVoruebergehendSchalten\":2}"}
+{"t": 1740.1, "dir": "in", "data": "{\"m_FilterpumpeVoruebergehendSchalten\":2}"}
+{"t": 1742.0, "dir": "in", "data": "{\"m_ChlorIst\":0.71,\"m_SbEin\":false,\"m_FilteranlageBetrieb\":false}"}
+{"t": 1743.0, "dir": "in", "data": "{\"m_TempIst_1_2\":5.5,\"m_WasserwerteGueltig\":false}"}

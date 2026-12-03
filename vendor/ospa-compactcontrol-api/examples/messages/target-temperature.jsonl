@@ -1,0 +1,4 @@
+{"t": 0.0, "dir": "out", "data": "{\"m_TempSoll_1\":5.2}"}
+{"t": 0.25, "dir": "in", "data": "{\"m_TempSoll_1\":5.2}"}
+{"t": 20.0, "dir": "out", "data": "{\"m_TempSoll_1\":5}"}
+{"t": 20.21, "dir": "in", "data": "{\"m_TempSoll_1\":5.0}"}

@@ -1,0 +1,45 @@
+"""Client for the local WebSocket API of the Ospa-CompactControl Web S pool controller.
+
+This package must not import Home Assistant, so it can become a library of its own later.
+Protocol documentation: https://github.com/jochenschoellig/ospa-compactcontrol-api
+"""
+
+from .client import OspaClient
+from .commands import (
+    Command,
+    FilterOverride,
+    select_light_scene,
+    set_filter_override,
+    set_light,
+    set_target_temperature,
+)
+from .datapoints import API_VERSION, BY_KEY, BY_NAME, DATAPOINTS, Datapoint
+from .exceptions import (
+    OspaAuthError,
+    OspaCommandNotAllowedError,
+    OspaCommandTimeoutError,
+    OspaConnectionError,
+    OspaError,
+    OspaNotConnectedError,
+)
+
+__all__ = [
+    "API_VERSION",
+    "BY_KEY",
+    "BY_NAME",
+    "DATAPOINTS",
+    "Command",
+    "Datapoint",
+    "FilterOverride",
+    "OspaAuthError",
+    "OspaClient",
+    "OspaCommandNotAllowedError",
+    "OspaCommandTimeoutError",
+    "OspaConnectionError",
+    "OspaError",
+    "OspaNotConnectedError",
+    "select_light_scene",
+    "set_filter_override",
+    "set_light",
+    "set_target_temperature",
+]

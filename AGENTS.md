@@ -1,0 +1,105 @@
+# AGENTS.md
+
+Instructions for AI coding agents working on this repository: a Home Assistant custom integration for the
+Ospa-CompactControl® Web S pool controller, distributed through the Home Assistant Marketplace (HACS). Unofficial,
+not affiliated with Ospa.
+
+## Decisions
+
+| | |
+|---|---|
+| Repository | `jochenschoellig/ha-ospa-compactcontrol`, public, MIT |
+| Domain, name | `ospa_compactcontrol`, “Ospa CompactControl” |
+| Distribution | Home Assistant Marketplace (HACS), not Home Assistant core; no separate PyPI package for now |
+| `iot_class` | `local_push`: one WebSocket, `ws://<host>:56525/user` |
+| Dependencies | none beyond Home Assistant (the client uses aiohttp) |
+
+## Sources
+
+Everything about the controller lives in the API repository
+[`jochenschoellig/ospa-compactcontrol-api`](https://github.com/jochenschoellig/ospa-compactcontrol-api). Read its
+`AGENTS.md`, `docs/protocol.md`, `docs/datapoints.md`, `docs/commands.md`, `docs/behavior.md`,
+`docs/client-guide.md` and `docs/safety.md` before changing the client. Do not duplicate that knowledge here; link
+to it. **New findings about the controller go into the API repository**, not into this one.
+
+- `vendor/ospa-compactcontrol-api/` is a pinned copy of the catalog, the simulator and the recorded messages
+  (see `vendor/README.md`). Never edit it; update it with `scripts/sync_api.py` from a release of the API
+  repository.
+- `examples/python/ospa.py` in the API repository is the reference client. The Swift package `OspaKit` in the
+  maintainer's app Lido is a second complete client (filter schedule, settling water values, light scenes).
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `custom_components/ospa_compactcontrol/` | The integration. The domain `ospa_compactcontrol` never changes |
+| `custom_components/ospa_compactcontrol/ospa/` | The asyncio client. **No `homeassistant` imports** (a test enforces it), so it can become a PyPI package later |
+| `ospa/datapoints.py` | **Generated** from `spec/datapoints.json`. Run `python3 scripts/sync_api.py`, never edit by hand |
+| `ospa/commands.py` | The closed list of writes. `OspaClient.write` refuses every other datapoint |
+| `tests/` | `pytest-homeassistant-custom-component`; the client tests run against the simulator |
+
+## Rules
+
+- **Entity keys and `translation_key` are the English datapoint keys** from `spec/datapoints.json`. They are
+  frozen; never invent a second name for a datapoint.
+- **One connection per config entry.** The controller accepts at most four. Close it on unload.
+- Water values are only meaningful while `water_values_valid` is true: make those sensors unavailable otherwise,
+  never record stale values.
+- Changes of the filter timer program are not pushed; the client reconnects periodically (`refresh_interval`)
+  to get a fresh full state.
+- A write is only successful when the controller echoes the value. Never queue writes across reconnects.
+
+## Safety (binding)
+
+- **Never send control or test commands to the real controller.** Allowed: connecting, login handshake,
+  heartbeat, listening. Everything else is tested against the simulator.
+- **No cover command** in the client or the integration until the maintainer decides otherwise. The recommendation
+  is read-only: automations and voice assistants could move the cover without anyone at the pool. See the API
+  repository's `docs/safety.md`.
+- New commands only from the API repository's `docs/commands.md`, added to `ospa/commands.py` and
+  `ALLOWED_DATAPOINTS` together, with a test against the simulator.
+
+## Privacy
+
+The repository is public. Never commit controller credentials, IP or MAC addresses, hostnames of a real network,
+captures, diagnostics dumps, UDIDs or an Apple team ID. Use `192.0.2.10` in examples and tests.
+
+## Development
+
+```sh
+uv sync                                  # Python 3.14, Home Assistant and the test tools
+uv run pytest                            # starts the simulator itself
+uv run ruff check . && uv run ruff format --check .
+python3 scripts/sync_api.py --check      # generated datapoints up to date
+```
+
+Language: English for code, comments, commits and documentation.
+
+## Versions and releases
+
+- The version lives in `custom_components/ospa_compactcontrol/manifest.json` and must match the GitHub release.
+  Tags `vX.Y.Z`, Semantic Versioning, `0.x` for now. A published GitHub release is required; a tag alone is not
+  enough for the Marketplace.
+- `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)): add a line under `[Unreleased]` for
+  every user-visible change. The release body is shown in Home Assistant's update entity; put required user
+  actions first.
+- Marketplace requirements: `hacs.json` in the root, brand images in `custom_components/ospa_compactcontrol/brand/`
+  (`icon.png` 256×256, `icon@2x.png` 512×512, no Ospa logo), HACS action and hassfest passing without ignores.
+  Publisher documentation: <https://contributors.home-assistant.io/marketplace/>.
+
+## Working with the maintainer
+
+- Communicate in German.
+- Ask only one question per message.
+- Commit, push, create repositories, merge and release only when asked.
+
+## Status and open decisions
+
+- Done: repository skeleton, client (`ospa/`) with tests against the simulator.
+- Next: config flow (host, password, reauth; DHCP discovery on hostname `ospamessstation*`, the MAC address as
+  unique id, set later for manually added entries), coordinator, read-only sensors and binary sensors,
+  diagnostics. First release 0.1.0 is read-only.
+- Entities (proposal, not agreed yet): sensors for water values and targets; binary sensors (`problem`) for faults
+  and warnings; filter pump running. Controls: target temperature (`number`), light (`light`, scenes as effects),
+  filter pump override (`select`: program, on, off; only while `filter_mode` is 2). The cover is read-only at most
+  (`cover_last_button`).

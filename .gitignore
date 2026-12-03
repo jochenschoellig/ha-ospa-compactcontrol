@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+# Home Assistant config used for manual testing
+config/
+# Recordings of a real controller can contain IP addresses and other private data.
+captures/

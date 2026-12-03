@@ -1,0 +1,6 @@
+{"t": 0.0, "dir": "out", "data": "{\"m_AppAbdeckung\":[1,2,1,0,0,0,15684]}"}
+{"t": 0.1, "dir": "in", "data": "{\"m_AppAbdeckung\":[1,0,0,1,0,0,0]}"}
+{"t": 60.0, "dir": "out", "data": "{\"m_AppAbdeckung\":[1,2,1,0,0,0,15684]}"}
+{"t": 60.1, "dir": "in", "data": "{\"m_AppAbdeckung\":[1,0,0,1,0,0,0]}"}
+{"t": 120.0, "dir": "out", "data": "{\"m_AppAbdeckung\":[1,1,0,0,0,0,0]}"}
+{"t": 120.1, "dir": "in", "data": "{\"m_AppAbdeckung\":[1,0,0,0,0,0,0]}"}
