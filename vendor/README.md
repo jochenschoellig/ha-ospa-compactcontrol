@@ -1,7 +1,7 @@
 # Vendored files
 
 `ospa-compactcontrol-api/` is a pinned copy of files from the
-[Ospa CompactControl API repository](https://github.com/jochenschoellig/ospa-compactcontrol-api) (MIT), the single
+[Ospa-CompactControl Web S API repository](https://github.com/jochenschoellig/ospa-compactcontrol-api) (MIT), the single
 source of truth for the controller. `VERSION` names the release and commit. Do not edit these files: fix the API
 repository, release it, then run
 

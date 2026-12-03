@@ -1,4 +1,4 @@
-"""The Ospa CompactControl integration: the pool controller's local WebSocket API."""
+"""The Ospa-CompactControl Web S integration: the pool controller's local WebSocket API."""
 
 from homeassistant.const import (
     CONF_HOST,

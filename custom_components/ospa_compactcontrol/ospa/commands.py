@@ -1,7 +1,7 @@
 """The closed list of commands this client can send.
 
 Every write the client sends is built here, exactly as documented in docs/commands.md of the
-Ospa CompactControl API repository, and OspaClient.write refuses anything else. There are
+Ospa-CompactControl Web S API repository, and OspaClient.write refuses anything else. There are
 deliberately no cover commands: a moving cover can trap and drown people (docs/safety.md).
 """
 

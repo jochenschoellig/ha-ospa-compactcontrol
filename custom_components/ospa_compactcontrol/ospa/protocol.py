@@ -1,6 +1,6 @@
 """Wire format of the controller's WebSocket API, without any I/O.
 
-See docs/protocol.md in the Ospa CompactControl API repository.
+See docs/protocol.md in the Ospa-CompactControl Web S API repository.
 """
 
 import hashlib

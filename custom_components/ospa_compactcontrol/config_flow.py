@@ -25,7 +25,7 @@ PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWO
 
 
 class OspaConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Config flow for the Ospa CompactControl."""
+    """Config flow for the Ospa-CompactControl Web S."""
 
     VERSION = 1
 

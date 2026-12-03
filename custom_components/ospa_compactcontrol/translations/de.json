@@ -14,7 +14,7 @@
         }
       },
       "discovery_confirm": {
-        "description": "Unter {host} wurde eine Ospa-CompactControl gefunden. Einrichten?",
+        "description": "Unter {host} wurde eine Ospa-CompactControl Web S gefunden. Einrichten?",
         "data": {
           "password": "Passwort"
         },

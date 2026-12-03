@@ -1,6 +1,6 @@
 """Asyncio client for the Ospa-CompactControl Web S.
 
-A port of examples/python/ospa.py from the Ospa CompactControl API repository, on aiohttp.
+A port of examples/python/ospa.py from the Ospa-CompactControl Web S API repository, on aiohttp.
 It keeps exactly one connection: the controller accepts only four at once.
 """
 

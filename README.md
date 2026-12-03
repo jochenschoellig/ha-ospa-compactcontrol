@@ -1,13 +1,13 @@
-# Ospa CompactControl for Home Assistant
+# Ospa-CompactControl Web S for Home Assistant
 
-A Home Assistant integration for the **Ospa-CompactControl® Web S** pool controller: water temperature, pH, redox,
+A Home Assistant integration for the **Ospa-CompactControl Web S** pool controller: water temperature, pH, redox,
 chlorine, faults and warnings, filter pump, light and target temperature, over the controller's local WebSocket
 (local push, no cloud).
 
 > [!IMPORTANT]
 > **Unofficial.** Not made, endorsed or supported by Ospa Schwimmbadtechnik. Ospa and CompactControl are trademarks
 > of their respective owners. The integration relies on the reverse-engineered
-> [Ospa CompactControl API documentation](https://github.com/jochenschoellig/ospa-compactcontrol-api) and may break
+> [Ospa-CompactControl Web S API documentation](https://github.com/jochenschoellig/ospa-compactcontrol-api) and may break
 > with firmware updates.
 
 ## Status

@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Instructions for AI coding agents working on this repository: a Home Assistant custom integration for the
-Ospa-CompactControl® Web S pool controller, distributed through the Home Assistant Marketplace (HACS). Unofficial,
+Ospa-CompactControl Web S pool controller, distributed through the Home Assistant Marketplace (HACS). Unofficial,
 not affiliated with Ospa.
 
 ## Decisions
@@ -9,10 +9,11 @@ not affiliated with Ospa.
 | | |
 |---|---|
 | Repository | `jochenschoellig/ha-ospa-compactcontrol`, public, MIT |
-| Domain, name | `ospa_compactcontrol`, “Ospa CompactControl” |
+| Domain, name | `ospa_compactcontrol`, “Ospa-CompactControl Web S” |
 | Distribution | Home Assistant Marketplace (HACS), not Home Assistant core; no separate PyPI package for now |
 | `iot_class` | `local_push`: one WebSocket, `ws://<host>:56525/user` |
 | Dependencies | none beyond Home Assistant (the client uses aiohttp) |
+| Product name | Always “Ospa-CompactControl Web S”, with the hyphen and without ®, in code, documentation and the UI. Only the trademark notice names Ospa and CompactControl separately |
 | Discovery | Only Home Assistant's DHCP discovery (hostname `ospamessstation*`). No network scan of our own, not even in the config flow (maintainer's decision, 2026-12-03) |
 
 ## Sources
