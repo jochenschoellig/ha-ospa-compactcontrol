@@ -38,6 +38,12 @@
         "state": {
           "on": "mdi:test-tube"
         }
+      },
+      "water_values_settling": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "on": "mdi:timer-sand"
+        }
       }
     }
   }

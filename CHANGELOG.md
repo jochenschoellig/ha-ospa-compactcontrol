@@ -15,5 +15,7 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
   not measure) and the targets for pH, redox and chlorine.
 - Binary sensors for filter pump, heating, fresh water refill, gutter cleaning, half load, collective fault and
   warning, and every single fault and warning (diagnostic entities).
+- Binary sensor “Water values settling”: on after a pump start until the water values have settled. The water value
+  sensors keep showing the values meanwhile.
 - Diagnostics without address, password or installation name.
 - English and German translations.

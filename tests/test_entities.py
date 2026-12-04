@@ -18,6 +18,7 @@ WATER_TEMPERATURE = "sensor.schwimmbad_water_temperature"
 PH = "sensor.schwimmbad_ph"
 FILTER_PUMP = "binary_sensor.schwimmbad_filter_pump"
 FAULT = "binary_sensor.schwimmbad_fault"
+SETTLING = "binary_sensor.schwimmbad_water_values_settling"
 
 
 async def setup(hass: HomeAssistant, data: dict) -> MockConfigEntry:
@@ -58,6 +59,8 @@ async def test_summer_water_values(hass: HomeAssistant, simulator, mock_entry_da
     assert 20 < float(temperature.state) < 30
     assert 6 < float(hass.states.get(PH).state) < 8
     assert hass.states.get(FILTER_PUMP).state == STATE_ON
+    # Connected to a running pump: its start was not observed, so no settling hint.
+    assert hass.states.get(SETTLING).state == STATE_OFF
     await unload(hass, entry)
 
 
@@ -65,10 +68,14 @@ async def test_pump_start_makes_water_values_available(
     hass: HomeAssistant, simulator, mock_entry_data
 ) -> None:
     entry = await setup(hass, mock_entry_data(simulator()))
+    assert hass.states.get(SETTLING).state == STATE_OFF
     # The integration itself sends no commands yet; switch the simulated pump through the client.
     await entry.runtime_data.client.write(set_filter_override(FilterOverride.ON))
     await wait_for_state(hass, FILTER_PUMP, lambda s: s.state == STATE_ON)
     await wait_for_state(hass, WATER_TEMPERATURE, lambda s: s.state != STATE_UNAVAILABLE)
+    # The values are shown while they settle, and the hint says so.
+    await wait_for_state(hass, SETTLING, lambda s: s.state == STATE_ON)
+    assert hass.states.get(WATER_TEMPERATURE).state != STATE_UNAVAILABLE
     await unload(hass, entry)
 
 
@@ -79,6 +86,7 @@ async def test_disconnect_makes_entities_unavailable(
     entry = await setup(hass, mock_entry_data(sim))
     sim.stop()
     await wait_for_state(hass, FILTER_PUMP, lambda s: s.state == STATE_UNAVAILABLE)
+    assert hass.states.get(SETTLING).state == STATE_UNAVAILABLE
     await unload(hass, entry)
 
 

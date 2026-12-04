@@ -22,6 +22,7 @@ from .exceptions import (
     OspaError,
     OspaNotConnectedError,
 )
+from .settling import Corridor, SettlingTracker
 
 __all__ = [
     "API_VERSION",
@@ -29,6 +30,7 @@ __all__ = [
     "BY_NAME",
     "DATAPOINTS",
     "Command",
+    "Corridor",
     "Datapoint",
     "FilterOverride",
     "OspaAuthError",
@@ -38,6 +40,7 @@ __all__ = [
     "OspaConnectionError",
     "OspaError",
     "OspaNotConnectedError",
+    "SettlingTracker",
     "select_light_scene",
     "set_filter_override",
     "set_light",

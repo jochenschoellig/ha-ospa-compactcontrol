@@ -91,6 +91,9 @@
       "water_values_valid": {
         "name": "Water values valid"
       },
+      "water_values_settling": {
+        "name": "Water values settling"
+      },
       "any_fault": {
         "name": "Fault"
       },

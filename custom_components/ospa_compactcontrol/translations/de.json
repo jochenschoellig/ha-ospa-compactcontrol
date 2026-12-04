@@ -91,6 +91,9 @@
       "water_values_valid": {
         "name": "Wasserwerte gültig"
       },
+      "water_values_settling": {
+        "name": "Wasserwerte pendeln sich ein"
+      },
       "any_fault": {
         "name": "Störung"
       },

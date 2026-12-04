@@ -11,7 +11,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import OspaConfigEntry
+from .coordinator import SETTLING, OspaConfigEntry, OspaCoordinator
 from .entity import OspaEntity, OspaEntityDescription
 from .ospa import DATAPOINTS
 
@@ -72,11 +72,13 @@ async def async_setup_entry(
 ) -> None:
     """Add the binary sensors of a controller."""
     coordinator = entry.runtime_data
-    async_add_entities(
+    entities: list[BinarySensorEntity] = [
         OspaBinarySensor(coordinator, description)
         for description in STATES + PROBLEMS
         if OspaEntity.exists(coordinator, description)
-    )
+    ]
+    entities.append(OspaSettlingBinarySensor(coordinator))
+    async_add_entities(entities)
 
 
 class OspaBinarySensor(OspaEntity, BinarySensorEntity):
@@ -89,3 +91,37 @@ class OspaBinarySensor(OspaEntity, BinarySensorEntity):
         """True if the controller reports true."""
         value = self.value
         return None if value is None else bool(value)
+
+
+class OspaSettlingBinarySensor(BinarySensorEntity):
+    """On while the water values still settle after a pump start.
+
+    Derived by the integration (see `ospa/settling.py`), not a datapoint: the water value
+    sensors keep showing the values meanwhile, so the history shows how the system behaves.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = SETTLING
+
+    def __init__(self, coordinator: OspaCoordinator) -> None:
+        """Set up the entity."""
+        self.coordinator = coordinator
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_{SETTLING}"
+        self._attr_device_info = coordinator.device_info
+
+    @property
+    def available(self) -> bool:
+        """Unavailable while disconnected."""
+        return self.coordinator.client.connected
+
+    @property
+    def is_on(self) -> bool:
+        """True while the values settle."""
+        return self.coordinator.water_values_settling
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the coordinator's settling state."""
+        self.async_on_remove(
+            self.coordinator.async_add_listener(frozenset({SETTLING}), self.async_write_ha_state)
+        )

@@ -44,10 +44,15 @@ to it. **New findings about the controller go into the API repository**, not int
 ## Rules
 
 - **Entity keys and `translation_key` are the English datapoint keys** from `spec/datapoints.json`. They are
-  frozen; never invent a second name for a datapoint.
+  frozen; never invent a second name for a datapoint. The one exception are values the integration derives
+  itself, such as `water_values_settling`: their keys must not collide with a datapoint key.
 - **One connection per config entry.** The controller accepts at most four. Close it on unload.
 - Water values are only meaningful while `water_values_valid` is true: make those sensors unavailable otherwise,
   never record stale values.
+- After a pump start the values need minutes to settle (API repository, `docs/behavior.md`). The sensors keep
+  showing them meanwhile, so the history shows how the system behaves (maintainer's decision, 2026-12-04); the
+  binary sensor `water_values_settling` (`ospa/settling.py`, the same rule as Lido's `SettlingTracker`) is on
+  until they settled.
 - Changes of the filter timer program are not pushed; the client reconnects periodically (`refresh_interval`)
   to get a fresh full state.
 - A write is only successful when the controller echoes the value. Never queue writes across reconnects.
@@ -106,7 +111,7 @@ Language: English for code, comments, commits and documentation.
 
 - Done: client (`ospa/`); config flow (host, password, reauth, reconfigure; DHCP discovery on hostname
   `ospamessstation*` with the MAC address as unique id, set later for entries added by address); coordinator;
-  read-only sensors and binary sensors; diagnostics. Entity unique ids use the entry id, never the MAC address.
+  read-only sensors and binary sensors; the settling hint; diagnostics. Entity unique ids use the entry id, never the MAC address.
 - Testing at home: first `scripts/develop` on a Mac, then GitHub pre-releases installed on the maintainer's
   Home Assistant through the Marketplace (custom repository).
 - Next: release 0.1.0 (read-only), then controls.
