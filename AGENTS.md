@@ -52,7 +52,8 @@ to it. **New findings about the controller go into the API repository**, not int
 - After a pump start the values need minutes to settle (API repository, `docs/behavior.md`). The sensors keep
   showing them meanwhile, so the history shows how the system behaves (maintainer's decision, 2026-12-04); the
   binary sensor `water_values_settling` (`ospa/settling.py`, the same rule as Lido's `SettlingTracker`) is on
-  until they settled.
+  until they settled. Keep its 30-second window: it may end about a minute before the temperature reaches its
+  final value, and that is fine (maintainer's decision, 2026-12-05).
 - Changes of the filter timer program are not pushed; the client reconnects periodically (`refresh_interval`)
   to get a fresh full state.
 - A write is only successful when the controller echoes the value. Never queue writes across reconnects.
