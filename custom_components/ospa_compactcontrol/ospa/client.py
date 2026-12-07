@@ -232,6 +232,10 @@ class OspaClient:
             await self._close_ws()
             if not refresh:
                 self._set_connected(False)
+            # Now and then the controller does not answer a reconnect right after the previous
+            # connection was closed, but does a few seconds later. A refresh retries once before
+            # it reports the connection as lost.
+            retry_refresh = refresh
             while True:
                 if not refresh:
                     delay = self._reconnect_delays[min(attempt, len(self._reconnect_delays) - 1)]
@@ -244,6 +248,11 @@ class OspaClient:
                     self._set_connected(False)
                     return
                 except OspaConnectionError as err:
+                    if retry_refresh:
+                        _LOGGER.debug("Refreshing %s failed, trying again: %s", self.host, err)
+                        retry_refresh = False
+                        await asyncio.sleep(self._reconnect_delays[0])
+                        continue
                     _LOGGER.debug("Reconnecting to %s failed: %s", self.host, err)
                     self._set_connected(False)
                     refresh = False

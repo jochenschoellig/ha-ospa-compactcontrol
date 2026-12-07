@@ -177,6 +177,48 @@ async def test_refresh_reconnects_without_going_unavailable(simulator, session) 
     assert sim.output().count("connected, challenge") >= 3
 
 
+def failing_ws_connect(session: aiohttp.ClientSession, fail: set[int]) -> list[int]:
+    """Make the connection attempts numbered in `fail` (from 0) fail. Returns the attempts."""
+    ws_connect = session.ws_connect
+    attempts: list[int] = []
+
+    async def connect(*args, **kwargs):
+        attempt = len(attempts)
+        attempts.append(attempt)
+        if attempt in fail:
+            raise aiohttp.ClientConnectionError("no answer")
+        return await ws_connect(*args, **kwargs)
+
+    session.ws_connect = connect
+    return attempts
+
+
+async def test_refresh_retries_once_without_going_unavailable(simulator, session) -> None:
+    """A refresh that fails once is retried before the connection counts as lost."""
+    sim = simulator()
+    attempts = failing_ws_connect(session, fail={1})
+    client = client_for(sim, session, refresh_interval=0.3, reconnect_delays=(0.1,))
+    events: list[bool] = []
+    client.add_connection_listener(events.append)
+    await client.connect()
+    await wait_for(lambda: len(attempts) >= 3)
+    assert client.connected
+    await client.close()
+    assert events == [True, False]
+
+
+async def test_refresh_failing_twice_goes_unavailable(simulator, session) -> None:
+    sim = simulator()
+    attempts = failing_ws_connect(session, fail={1, 2})
+    client = client_for(sim, session, refresh_interval=0.3, reconnect_delays=(0.1,))
+    events: list[bool] = []
+    client.add_connection_listener(events.append)
+    await client.connect()
+    await wait_for(lambda: events == [True, False, True])
+    assert len(attempts) == 4
+    await client.close()
+
+
 async def test_one_connection_at_a_time(simulator, session) -> None:
     """Reconnects close the old connection first: the controller accepts only four."""
     sim = simulator()

@@ -8,8 +8,9 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 ### Added
 
 - Asyncio client for the controller's WebSocket API: login, heartbeat, full state and changes, reconnect, periodic
-  refresh, confirmed writes from a closed list of commands (target temperature, light, light scene, filter pump
-  override). Based on version 0.3.0 of the Ospa-CompactControl Web S API documentation.
+  refresh (retried once before the entities become unavailable), confirmed writes from a closed list of commands
+  (target temperature, light, light scene, filter pump override). Based on version 0.3.0 of the
+  Ospa-CompactControl Web S API documentation.
 - Setup by address and password, or found automatically through DHCP; reauthentication and reconfiguration.
 - Sensors for water temperature, pH, redox and chlorine (unavailable while the filter pump is off and the probes do
   not measure) and the targets for pH, redox and chlorine.
