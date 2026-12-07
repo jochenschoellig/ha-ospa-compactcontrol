@@ -5,6 +5,7 @@ import pytest
 from custom_components.ospa_compactcontrol.ospa import (
     FilterOverride,
     OspaCommandNotAllowedError,
+    save_light_scene,
     select_light_scene,
     set_filter_override,
     set_light,
@@ -67,3 +68,33 @@ def test_filter_override_only_in_timer_mode() -> None:
 
 def test_no_cover_command() -> None:
     assert "AppAbdeckung" not in ALLOWED_DATAPOINTS
+
+
+def test_save_light_scene() -> None:
+    command = save_light_scene(4, 36, 255, 80, 0)
+    assert command.datapoint == "AppLichtSzene"
+    assert command.value == [4, 3, 36, 255, 80, 0, 0, 0]
+    assert command.is_confirmed_by([4, 0, 36, 255, 80, 0, 0, 0])
+    assert not command.is_confirmed_by([4, 0, 36, 255, 81, 0, 0, 0])
+    with pytest.raises(OspaCommandNotAllowedError):
+        command.check({"DmxLichtsteuerungVorhanden": False})
+
+
+def test_save_light_scene_color_change() -> None:
+    command = save_light_scene(5, 238, 0, 255, 255, speed=177, color_change=True)
+    assert command.value == [5, 3, 238, 0, 255, 255, 177, 1]
+
+
+@pytest.mark.parametrize(
+    ("scene", "values"),
+    [
+        (6, (0, 0, 0, 0)),
+        (-1, (0, 0, 0, 0)),
+        (True, (0, 0, 0, 0)),
+        (0, (256, 0, 0, 0)),
+        (0, (0, -1, 0, 0)),
+    ],
+)
+def test_save_light_scene_out_of_range(scene: int, values: tuple[int, ...]) -> None:
+    with pytest.raises(ValueError, match="light scene"):
+        save_light_scene(scene, *values)

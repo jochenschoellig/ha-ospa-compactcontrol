@@ -45,6 +45,31 @@
           "on": "mdi:timer-sand"
         }
       }
+    },
+    "light": {
+      "light": {
+        "default": "mdi:lightbulb"
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "default": "mdi:thermometer-water"
+      }
+    },
+    "select": {
+      "filter_pump_override": {
+        "default": "mdi:pump",
+        "state": {
+          "program": "mdi:clock-outline",
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      }
+    }
+  },
+  "services": {
+    "save_light_scene": {
+      "service": "mdi:palette"
     }
   }
 }

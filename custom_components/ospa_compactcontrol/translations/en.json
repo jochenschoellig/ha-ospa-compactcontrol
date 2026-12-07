@@ -48,6 +48,20 @@
       "unknown": "Unexpected error"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Controls",
+        "description": "Controller at {host}. Controls switch real equipment at the pool: the target temperature, the light and the filter pump. Automations and voice assistants can then switch them too. The pool cover is never controlled.",
+        "data": {
+          "controls": "Allow controls"
+        },
+        "data_description": {
+          "controls": "Off: Home Assistant only shows the controller's values."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "water_temperature": {
@@ -225,6 +239,95 @@
       },
       "chlorine_supply_empty": {
         "name": "Chlorine supply empty"
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Light",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "scene_1": "Scene 1",
+              "scene_2": "Scene 2",
+              "scene_3": "Scene 3",
+              "scene_4": "Scene 4",
+              "scene_5": "Scene 5",
+              "scene_6": "Scene 6"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "name": "Target temperature"
+      }
+    },
+    "select": {
+      "filter_pump_override": {
+        "name": "Filter pump override",
+        "state": {
+          "program": "Timer program",
+          "on": "Temporarily on",
+          "off": "Temporarily off"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "controls_not_allowed": {
+      "message": "Controls are not allowed for this controller. Allow them in the integration's options."
+    },
+    "not_connected": {
+      "message": "Not connected to the controller."
+    },
+    "command_not_allowed": {
+      "message": "The controller does not allow this right now: {reason}"
+    },
+    "not_confirmed": {
+      "message": "The controller did not confirm the command."
+    },
+    "no_scenes": {
+      "message": "This light has no scenes: the controller has no DMX light control."
+    }
+  },
+  "selector": {
+    "scene": {
+      "options": {
+        "scene_1": "Scene 1",
+        "scene_2": "Scene 2",
+        "scene_3": "Scene 3",
+        "scene_4": "Scene 4",
+        "scene_5": "Scene 5",
+        "scene_6": "Scene 6"
+      }
+    }
+  },
+  "services": {
+    "save_light_scene": {
+      "name": "Save light scene",
+      "description": "Stores new colors in a light scene of the controller. Does not switch the light on and does not select the scene.",
+      "fields": {
+        "scene": {
+          "name": "Scene",
+          "description": "The scene to overwrite."
+        },
+        "rgb_color": {
+          "name": "Color",
+          "description": "Red, green and blue."
+        },
+        "white": {
+          "name": "White",
+          "description": "White channel, 0 to 255."
+        },
+        "color_change": {
+          "name": "Color change",
+          "description": "Cycle through colors instead of a static color."
+        },
+        "speed": {
+          "name": "Speed",
+          "description": "Speed of the color change, 0 (slow) to 255 (fast)."
+        }
       }
     }
   }

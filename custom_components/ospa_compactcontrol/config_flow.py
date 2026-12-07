@@ -5,8 +5,14 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.selector import (
@@ -16,7 +22,7 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
-from .const import DEFAULT_NAME, DEFAULT_PORT, DOMAIN
+from .const import CONF_CONTROLS, DEFAULT_NAME, DEFAULT_PORT, DOMAIN
 from .ospa import OspaAuthError, OspaClient, OspaConnectionError
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,6 +38,12 @@ class OspaConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         """Set up the flow."""
         self._host: str | None = None
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OspaOptionsFlow:
+        """Options: whether the integration may switch equipment."""
+        return OspaOptionsFlow()
 
     async def _async_try_login(
         self, host: str, password: str, port: int
@@ -170,4 +182,25 @@ class OspaConfigFlow(ConfigFlow, domain=DOMAIN):
                 user_input or {CONF_HOST: entry.data[CONF_HOST]},
             ),
             errors=errors,
+        )
+
+
+class OspaOptionsFlow(OptionsFlowWithReload):
+    """Allow or forbid controls. The entry reloads, so the control entities appear or go."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Show the option."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_CONTROLS,
+                        default=self.config_entry.options.get(CONF_CONTROLS, False),
+                    ): bool
+                }
+            ),
+            description_placeholders={"host": self.config_entry.data[CONF_HOST]},
         )

@@ -12,14 +12,20 @@ chlorine, faults and warnings, filter pump, light and target temperature, over t
 
 ## Status
 
-**In development.** The first version only reads: water temperature, pH, redox, chlorine and their targets, filter
-pump, heating, fresh water refill, faults and warnings. Controls (target temperature, light, filter pump) follow.
+**In development.** The integration reads water temperature, pH, redox, chlorine and their targets, filter pump,
+heating, fresh water refill, faults and warnings.
+
+Controls are off by default. Turn on **Allow controls** in the integration's options (Settings → Devices &
+services → Ospa-CompactControl Web S → Configure) to get the target temperature, the light with its scenes, and a
+temporary filter pump override (timer program, on, off; until the next program start). The action **Save light
+scene** stores new colors in one of the six scenes; it neither selects the scene nor switches the light on.
 
 ## Safety
 
 The controller switches real equipment. The integration only sends the documented commands, waits for the
 controller's confirmation of each, and **does not control the pool cover**: a moving cover can trap and drown people, and
-Home Assistant automations or voice assistants could move it without anyone at the pool.
+Home Assistant automations or voice assistants could move it without anyone at the pool. Without the option
+**Allow controls** it sends no commands at all.
 
 Never expose the controller to the internet. It uses unencrypted connections and often no password.
 

@@ -7,11 +7,19 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.event import async_call_later
 
-from .const import DEFAULT_NAME, DOMAIN, MANUFACTURER, MODEL
-from .ospa import OspaClient, SettlingTracker
+from .const import CONF_CONTROLS, DEFAULT_NAME, DOMAIN, MANUFACTURER, MODEL
+from .ospa import (
+    Command,
+    OspaClient,
+    OspaCommandNotAllowedError,
+    OspaCommandTimeoutError,
+    OspaNotConnectedError,
+    SettlingTracker,
+)
 from .ospa.settling import WATCHED as SETTLING_INPUTS
 
 type OspaConfigEntry = ConfigEntry[OspaCoordinator]
@@ -56,6 +64,38 @@ class OspaCoordinator:
         self._remove_client_listeners = []
         self._stop_settling_check()
         await self.client.close()
+
+    @property
+    def controls_enabled(self) -> bool:
+        """True if the user allowed this entry to switch equipment (option, off by default)."""
+        return bool(self.entry.options.get(CONF_CONTROLS, False))
+
+    async def async_write(self, command: Command) -> None:
+        """Send a command and wait for the controller's confirmation.
+
+        Refused unless controls are allowed: the control entities only exist then, and this
+        check keeps any other caller from switching equipment on a read-only entry.
+        """
+        if not self.controls_enabled:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="controls_not_allowed"
+            )
+        try:
+            await self.client.write(command)
+        except OspaNotConnectedError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="not_connected"
+            ) from err
+        except OspaCommandNotAllowedError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_not_allowed",
+                translation_placeholders={"reason": str(err)},
+            ) from err
+        except OspaCommandTimeoutError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="not_confirmed"
+            ) from err
 
     @property
     def device_info(self) -> DeviceInfo:

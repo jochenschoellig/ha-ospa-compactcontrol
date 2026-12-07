@@ -9,7 +9,7 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 
 - Asyncio client for the controller's WebSocket API: login, heartbeat, full state and changes, reconnect, periodic
   refresh (retried once before the entities become unavailable), confirmed writes from a closed list of commands
-  (target temperature, light, light scene, filter pump override). Based on version 0.3.0 of the
+  (target temperature, light, select and save a light scene, filter pump override). Based on version 0.3.0 of the
   Ospa-CompactControl Web S API documentation.
 - Setup by address and password, or found automatically through DHCP; reauthentication and reconfiguration.
 - Sensors for water temperature, pH, redox and chlorine (unavailable while the filter pump is off and the probes do
@@ -18,5 +18,10 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
   warning, and every single fault and warning (diagnostic entities).
 - Binary sensor “Water values settling”: on after a pump start until the water values have settled. The water value
   sensors keep showing the values meanwhile.
+- Option “Allow controls”, off by default. With it: target temperature (`number`), the light with its scenes as
+  effects (`light`) and the temporary filter pump override (`select`, only while the controller follows its timer
+  program). Without it the integration sends no commands.
+- Action “Save light scene” (`ospa_compactcontrol.save_light_scene`): stores new colors, white, color change and
+  speed in one of the six scenes. Only with DMX light control and with controls allowed.
 - Diagnostics without address, password or installation name.
 - English and German translations.

@@ -8,6 +8,7 @@ from .client import OspaClient
 from .commands import (
     Command,
     FilterOverride,
+    save_light_scene,
     select_light_scene,
     set_filter_override,
     set_light,
@@ -41,6 +42,7 @@ __all__ = [
     "OspaError",
     "OspaNotConnectedError",
     "SettlingTracker",
+    "save_light_scene",
     "select_light_scene",
     "set_filter_override",
     "set_light",
