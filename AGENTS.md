@@ -118,10 +118,11 @@ Language: English for code, comments, commits and documentation.
 - Done: client (`ospa/`); config flow (host, password, reauth, reconfigure; DHCP discovery on hostname
   `ospamessstation*` with the MAC address as unique id, set later for entries added by address); coordinator;
   read-only sensors and binary sensors; the settling hint; diagnostics; controls behind the option (target
-  temperature, light with scenes, filter pump override, action `save_light_scene`; branch `controls`). Entity unique ids use the entry id, never the MAC address.
+  temperature, light with scenes, filter pump override, action `save_light_scene`); the filter mode sensor. Entity unique ids use the entry id, never the MAC address.
 - Testing at home: first `scripts/develop` on a Mac, then GitHub pre-releases installed on the maintainer's
   Home Assistant through the Marketplace (custom repository).
-- Next: release 0.1.0 (read-only), then controls.
+- Next: pre-release 0.1.0b1 on the maintainer's Home Assistant, then 0.1.0. Open: whether 0.1.0 includes the
+  controls (proposal: yes, they are off by default).
 - Controls: target temperature (`number`), light (`light`, scenes as effects), filter pump override (`select`:
   program, on, off; only while `filter_mode` is 2), action `save_light_scene` (scene colors are saved through
   an action, not a color picker on the light: in Home Assistant a color means “shine like this now”, and
