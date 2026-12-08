@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import Any
 
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity, EntityDescription
 
 from .coordinator import OspaCoordinator
@@ -79,3 +81,19 @@ class OspaEntity(Entity):
         self.async_on_remove(
             self.coordinator.async_add_listener(self._watched, self.async_write_ha_state)
         )
+
+
+@callback
+def async_controls_allowed(hass: HomeAssistant, coordinator: OspaCoordinator, domain: str) -> bool:
+    """True if the entry may have control entities on platform `domain`.
+
+    Otherwise remove the ones left from a time when controls were allowed, so they do not stay
+    behind as unavailable entities.
+    """
+    if coordinator.controls_enabled:
+        return True
+    registry = er.async_get(hass)
+    for entry in er.async_entries_for_config_entry(registry, coordinator.entry.entry_id):
+        if entry.domain == domain:
+            registry.async_remove(entry.entity_id)
+    return False

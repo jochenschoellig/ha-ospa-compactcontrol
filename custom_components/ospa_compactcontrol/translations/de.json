@@ -48,6 +48,20 @@
       "unknown": "Unerwarteter Fehler"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Steuerung",
+        "description": "Steuerung unter {host}. Die Steuerung schaltet echte Geräte am Pool: Zieltemperatur, Licht und Filterpumpe. Dann können auch Automationen und Sprachassistenten sie schalten. Die Abdeckung wird nie gesteuert.",
+        "data": {
+          "controls": "Steuerung erlauben"
+        },
+        "data_description": {
+          "controls": "Aus: Home Assistant zeigt nur die Werte der Steuerung an."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "water_temperature": {
@@ -70,6 +84,14 @@
       },
       "target_chlorine": {
         "name": "Chlor-Sollwert"
+      },
+      "filter_mode": {
+        "name": "Filterbetrieb",
+        "state": {
+          "on": "Ein",
+          "off": "Aus",
+          "program": "Uhrzeit"
+        }
       }
     },
     "binary_sensor": {
@@ -77,7 +99,11 @@
         "name": "Filterpumpe"
       },
       "heating": {
-        "name": "Heizung"
+        "name": "Heizung",
+        "state": {
+          "on": "Heizt",
+          "off": "Aus"
+        }
       },
       "fresh_water_valve": {
         "name": "Frischwassernachspeisung"
@@ -225,6 +251,95 @@
       },
       "chlorine_supply_empty": {
         "name": "Chlor leer"
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Licht",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "scene_1": "Szene 1",
+              "scene_2": "Szene 2",
+              "scene_3": "Szene 3",
+              "scene_4": "Szene 4",
+              "scene_5": "Szene 5",
+              "scene_6": "Szene 6"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "name": "Zieltemperatur"
+      }
+    },
+    "select": {
+      "filter_pump_override": {
+        "name": "Filterpumpe vorübergehend",
+        "state": {
+          "program": "Zeitprogramm",
+          "on": "Vorübergehend ein",
+          "off": "Vorübergehend aus"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "controls_not_allowed": {
+      "message": "Die Steuerung ist für diese Anlage nicht erlaubt. Erlaube sie in den Optionen der Integration."
+    },
+    "not_connected": {
+      "message": "Keine Verbindung zur Steuerung."
+    },
+    "command_not_allowed": {
+      "message": "Die Steuerung erlaubt das gerade nicht: {reason}"
+    },
+    "not_confirmed": {
+      "message": "Die Steuerung hat den Befehl nicht bestätigt."
+    },
+    "no_scenes": {
+      "message": "Dieses Licht hat keine Szenen: Die Steuerung hat keine DMX-Lichtsteuerung."
+    }
+  },
+  "selector": {
+    "scene": {
+      "options": {
+        "scene_1": "Szene 1",
+        "scene_2": "Szene 2",
+        "scene_3": "Szene 3",
+        "scene_4": "Szene 4",
+        "scene_5": "Szene 5",
+        "scene_6": "Szene 6"
+      }
+    }
+  },
+  "services": {
+    "save_light_scene": {
+      "name": "Lichtszene speichern",
+      "description": "Speichert neue Farben in einer Lichtszene der Steuerung. Schaltet das Licht nicht ein und wählt die Szene nicht aus.",
+      "fields": {
+        "scene": {
+          "name": "Szene",
+          "description": "Die Szene, die überschrieben wird."
+        },
+        "rgb_color": {
+          "name": "Farbe",
+          "description": "Rot, Grün und Blau."
+        },
+        "white": {
+          "name": "Weiß",
+          "description": "Weißkanal, 0 bis 255."
+        },
+        "color_change": {
+          "name": "Farbwechsel",
+          "description": "Farben durchlaufen statt einer festen Farbe."
+        },
+        "speed": {
+          "name": "Geschwindigkeit",
+          "description": "Geschwindigkeit des Farbwechsels, 0 (langsam) bis 255 (schnell)."
+        }
       }
     }
   }

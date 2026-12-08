@@ -95,6 +95,40 @@ def select_light_scene(scene: int) -> Command:
     )
 
 
+LIGHT_SCENES = 6  # the web app offers scenes 0 to 5
+
+
+def save_light_scene(
+    scene: int,
+    red: int,
+    green: int,
+    blue: int,
+    white: int,
+    *,
+    speed: int = 0,
+    color_change: bool = False,
+) -> Command:
+    """Store new values in a light scene (0-based). Only with DMX.
+
+    Colors and speed are 0 to 255; with `color_change` the light cycles through colors at
+    `speed` (0 slow, 255 fast). Saving neither switches the light on nor selects the scene.
+    The controller confirms with the scene's new values.
+    """
+    if isinstance(scene, bool) or not isinstance(scene, int) or not 0 <= scene < LIGHT_SCENES:
+        raise ValueError(f"invalid light scene {scene!r}")
+    values = [red, green, blue, white, speed]
+    if any(isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 255 for v in values):
+        raise ValueError(f"light scene values must be integers from 0 to 255, got {values!r}")
+    values.append(1 if color_change else 0)
+    return Command(
+        "AppLichtSzene",
+        [scene, 3, *values],
+        "AppLichtSzene",
+        [scene, 0, *values],
+        requires=(("DmxLichtsteuerungVorhanden", True),),
+    )
+
+
 def set_filter_override(override: FilterOverride) -> Command:
     """Switch the filter pump temporarily on or off, or back to the timer program.
 

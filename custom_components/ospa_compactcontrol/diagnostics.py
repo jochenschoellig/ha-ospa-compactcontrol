@@ -19,6 +19,7 @@ async def async_get_config_entry_diagnostics(
     client = entry.runtime_data.client
     return {
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
+        "options": dict(entry.options),
         "has_unique_id": entry.unique_id is not None,
         "connected": client.connected,
         "water_values_settling": entry.runtime_data.water_values_settling,

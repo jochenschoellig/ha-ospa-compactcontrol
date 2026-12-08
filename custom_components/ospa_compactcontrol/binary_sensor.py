@@ -30,7 +30,8 @@ STATES: tuple[OspaBinarySensorEntityDescription, ...] = (
     OspaBinarySensorEntityDescription(
         key="filter_pump_running", device_class=BinarySensorDeviceClass.RUNNING
     ),
-    OspaBinarySensorEntityDescription(key="heating", device_class=BinarySensorDeviceClass.HEAT),
+    # Not the HEAT device class: that one means "hot"/"normal", this is whether the heating runs.
+    OspaBinarySensorEntityDescription(key="heating"),
     OspaBinarySensorEntityDescription(
         key="fresh_water_valve", device_class=BinarySensorDeviceClass.OPENING
     ),

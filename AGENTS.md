@@ -65,6 +65,11 @@ to it. **New findings about the controller go into the API repository**, not int
 - **No cover command** in the client or the integration until the maintainer decides otherwise. The recommendation
   is read-only: automations and voice assistants could move the cover without anyone at the pool. See the API
   repository's `docs/safety.md`.
+- **Controls only with the option `controls`** (“Allow controls”, off by default; maintainer's decision,
+  2026-12-07). Control entities exist only while it is on, and `OspaCoordinator.async_write` refuses every command
+  while it is off. Agents never turn it on for an entry of the real controller and never use control entities
+  or actions of one, also not in the development instance: only the maintainer tests controls on the real
+  controller.
 - New commands only from the API repository's `docs/commands.md`, added to `ospa/commands.py` and
   `ALLOWED_DATAPOINTS` together, with a test against the simulator.
 
@@ -112,11 +117,14 @@ Language: English for code, comments, commits and documentation.
 
 - Done: client (`ospa/`); config flow (host, password, reauth, reconfigure; DHCP discovery on hostname
   `ospamessstation*` with the MAC address as unique id, set later for entries added by address); coordinator;
-  read-only sensors and binary sensors; the settling hint; diagnostics. Entity unique ids use the entry id, never the MAC address.
+  read-only sensors and binary sensors; the settling hint; diagnostics; controls behind the option (target
+  temperature, light with scenes, filter pump override, action `save_light_scene`); the filter mode sensor. Entity unique ids use the entry id, never the MAC address.
 - Testing at home: first `scripts/develop` on a Mac, then GitHub pre-releases installed on the maintainer's
   Home Assistant through the Marketplace (custom repository).
-- Next: release 0.1.0 (read-only), then controls.
-- Entities (proposal, not agreed yet): sensors for water values and targets; binary sensors (`problem`) for faults
-  and warnings; filter pump running. Controls: target temperature (`number`), light (`light`, scenes as effects),
-  filter pump override (`select`: program, on, off; only while `filter_mode` is 2). The cover is read-only at most
-  (`cover_last_button`).
+- Next: pre-release 0.1.0b1 on the maintainer's Home Assistant, then 0.1.0. Open: whether 0.1.0 includes the
+  controls (proposal: yes, they are off by default).
+- Controls: target temperature (`number`), light (`light`, scenes as effects), filter pump override (`select`:
+  program, on, off; only while `filter_mode` is 2), action `save_light_scene` (scene colors are saved through
+  an action, not a color picker on the light: in Home Assistant a color means “shine like this now”, and
+  automations must not overwrite stored scenes; maintainer's decision, 2026-12-07). Not offered: the dimmer and gutter cleaning (unverified
+  commands), acknowledging alarms (a person decides). The cover is read-only at most (`cover_last_button`).

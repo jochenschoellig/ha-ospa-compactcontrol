@@ -1,0 +1,39 @@
+save_light_scene:
+  target:
+    entity:
+      integration: ospa_compactcontrol
+      domain: light
+  fields:
+    scene:
+      required: true
+      selector:
+        select:
+          translation_key: scene
+          options:
+            - scene_1
+            - scene_2
+            - scene_3
+            - scene_4
+            - scene_5
+            - scene_6
+    rgb_color:
+      required: true
+      example: [0, 51, 255]
+      selector:
+        color_rgb:
+    white:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 255
+    color_change:
+      default: false
+      selector:
+        boolean:
+    speed:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 255

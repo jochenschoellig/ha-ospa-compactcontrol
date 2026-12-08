@@ -3,7 +3,7 @@
 import asyncio
 
 import pytest
-from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -19,6 +19,7 @@ PH = "sensor.schwimmbad_ph"
 FILTER_PUMP = "binary_sensor.schwimmbad_filter_pump"
 FAULT = "binary_sensor.schwimmbad_fault"
 SETTLING = "binary_sensor.schwimmbad_water_values_settling"
+FILTER_MODE = "sensor.schwimmbad_filter_mode"
 
 
 async def setup(hass: HomeAssistant, data: dict) -> MockConfigEntry:
@@ -76,6 +77,21 @@ async def test_pump_start_makes_water_values_available(
     # The values are shown while they settle, and the hint says so.
     await wait_for_state(hass, SETTLING, lambda s: s.state == STATE_ON)
     assert hass.states.get(WATER_TEMPERATURE).state != STATE_UNAVAILABLE
+    await unload(hass, entry)
+
+
+async def test_filter_mode(hass: HomeAssistant, simulator, mock_entry_data) -> None:
+    entry = await setup(hass, mock_entry_data(simulator()))
+    state = hass.states.get(FILTER_MODE)
+    assert state.state == "program"
+    assert state.attributes["options"] == ["on", "off", "program"]
+    # The simulator cannot change the mode; set it like a push from the controller's display.
+    coordinator = entry.runtime_data
+    for value, option in ((1, "off"), (0, "on"), (7, STATE_UNKNOWN)):
+        coordinator.client.state["FilterBetriebsart"] = value
+        coordinator._on_state({"FilterBetriebsart": value})
+        await hass.async_block_till_done()
+        assert hass.states.get(FILTER_MODE).state == option
     await unload(hass, entry)
 
 
