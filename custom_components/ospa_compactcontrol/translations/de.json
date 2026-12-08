@@ -84,6 +84,14 @@
       },
       "target_chlorine": {
         "name": "Chlor-Sollwert"
+      },
+      "filter_mode": {
+        "name": "Filterbetrieb",
+        "state": {
+          "on": "Ein",
+          "off": "Aus",
+          "program": "Uhrzeit"
+        }
       }
     },
     "binary_sensor": {
@@ -91,7 +99,11 @@
         "name": "Filterpumpe"
       },
       "heating": {
-        "name": "Heizung"
+        "name": "Heizung",
+        "state": {
+          "on": "Heizt",
+          "off": "Aus"
+        }
       },
       "fresh_water_valve": {
         "name": "Frischwassernachspeisung"

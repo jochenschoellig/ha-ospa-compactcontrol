@@ -1,4 +1,4 @@
-"""Water values and their targets."""
+"""Water values, their targets and the filter mode."""
 
 from dataclasses import dataclass
 from typing import Any
@@ -74,6 +74,16 @@ SENSORS: tuple[OspaSensorEntityDescription, ...] = (
     ),
 )
 
+# FilterBetriebsart, set on the controller's display.
+# See the API repository, docs/behavior.md, "Filter mode".
+FILTER_MODES = {0: "on", 1: "off", 2: "program"}
+
+FILTER_MODE = OspaSensorEntityDescription(
+    key="filter_mode",
+    device_class=SensorDeviceClass.ENUM,
+    options=list(FILTER_MODES.values()),
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -83,9 +93,14 @@ async def async_setup_entry(
     """Add the sensors of a controller."""
     coordinator = entry.runtime_data
     async_add_entities(
-        OspaSensor(coordinator, description)
-        for description in SENSORS
-        if OspaEntity.exists(coordinator, description)
+        [
+            *(
+                OspaSensor(coordinator, description)
+                for description in SENSORS
+                if OspaEntity.exists(coordinator, description)
+            ),
+            OspaFilterModeSensor(coordinator, FILTER_MODE),
+        ]
     )
 
 
@@ -98,3 +113,14 @@ class OspaSensor(OspaEntity, SensorEntity):
     def native_value(self) -> Any:
         """The value as the controller reports it."""
         return self.value
+
+
+class OspaFilterModeSensor(OspaEntity, SensorEntity):
+    """On, off or the timer program, as set on the controller's display."""
+
+    entity_description: OspaSensorEntityDescription
+
+    @property
+    def native_value(self) -> str | None:
+        """The mode; None for a value the API documentation does not know."""
+        return FILTER_MODES.get(self.value)

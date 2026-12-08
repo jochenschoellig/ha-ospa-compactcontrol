@@ -14,8 +14,9 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 - Setup by address and password, or found automatically through DHCP; reauthentication and reconfiguration.
 - Sensors for water temperature, pH, redox and chlorine (unavailable while the filter pump is off and the probes do
   not measure) and the targets for pH, redox and chlorine.
-- Binary sensors for filter pump, heating, fresh water refill, gutter cleaning, half load, collective fault and
+- Binary sensors for filter pump, heating (“Heating”/“Off”), fresh water refill, gutter cleaning, half load, collective fault and
   warning, and every single fault and warning (diagnostic entities).
+- Sensor “Filter mode”: on, off or timer program, as set on the controller's display.
 - Binary sensor “Water values settling”: on after a pump start until the water values have settled. The water value
   sensors keep showing the values meanwhile.
 - Option “Allow controls”, off by default. With it: target temperature (`number`), the light with its scenes as

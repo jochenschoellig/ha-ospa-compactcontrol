@@ -12,6 +12,13 @@
       },
       "target_chlorine": {
         "default": "mdi:flask-outline"
+      },
+      "filter_mode": {
+        "default": "mdi:clock-outline",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
       }
     },
     "binary_sensor": {
@@ -19,6 +26,12 @@
         "default": "mdi:pump-off",
         "state": {
           "on": "mdi:pump"
+        }
+      },
+      "heating": {
+        "default": "mdi:radiator-off",
+        "state": {
+          "on": "mdi:radiator"
         }
       },
       "fresh_water_valve": {

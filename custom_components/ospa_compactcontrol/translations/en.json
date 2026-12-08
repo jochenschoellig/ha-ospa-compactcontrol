@@ -84,6 +84,14 @@
       },
       "target_chlorine": {
         "name": "Target chlorine"
+      },
+      "filter_mode": {
+        "name": "Filter mode",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "program": "Timer program"
+        }
       }
     },
     "binary_sensor": {
@@ -91,7 +99,11 @@
         "name": "Filter pump"
       },
       "heating": {
-        "name": "Heating"
+        "name": "Heating",
+        "state": {
+          "on": "Heating",
+          "off": "Off"
+        }
       },
       "fresh_water_valve": {
         "name": "Fresh water refill"
