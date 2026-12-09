@@ -86,6 +86,7 @@ uv run pytest                            # starts the simulator itself
 scripts/develop [--simulator]            # Home Assistant on http://localhost:8123, config in config/
 uv run ruff check . && uv run ruff format --check .
 python3 scripts/sync_api.py --check      # generated datapoints up to date
+uv run scripts/screenshots.py            # README screenshots in docs/images/ (simulator only, ~10 min, Chrome)
 ```
 
 Language: English for code, comments, commits and documentation.

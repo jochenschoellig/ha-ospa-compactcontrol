@@ -9,3 +9,5 @@ __pycache__/
 config/
 # Recordings of a real controller can contain IP addresses and other private data.
 captures/
+# Home Assistant used by scripts/screenshots.py
+screenshots/

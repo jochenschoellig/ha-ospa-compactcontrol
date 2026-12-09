@@ -8,7 +8,7 @@ account, and changes arrive the moment the controller reports them.
 [![Tests](https://github.com/jochenschoellig/ha-ospa-compactcontrol/actions/workflows/tests.yaml/badge.svg)](https://github.com/jochenschoellig/ha-ospa-compactcontrol/actions/workflows/tests.yaml)
 [![Home Assistant 2026.3 or newer](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-41bdf5.svg)](#get-it)
 
-<!-- Screenshot: the device page with water values, filter pump, heating and the settling hint (light and dark). -->
+![The pool's device page in Home Assistant: filter pump override, light and target temperature as controls; chlorine, fault, filter mode, filter pump, fresh water refill, half load and heating as sensors; the activity log with the pump start and the settling hint.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/device.png)
 
 > [!IMPORTANT]
 > **Unofficial.** Not made, endorsed or supported by Ospa Schwimmbadtechnik. Ospa and CompactControl are trademarks
@@ -26,6 +26,8 @@ history and statistics never show water that stood in the pipes for hours.
 the pipes and the equipment room: the temperature can fall from 21 °C to the pool's 5 °C within minutes. **Water
 values settling** is on until the values are steady. The sensors keep showing them meanwhile, so the history shows
 how your pool behaves.
+
+![History of a pump start: the filter pump starts running, the water temperature climbs within two minutes from 21 °C to its steady value, and Water values settling is on from the start until the values are steady three minutes later.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/history.png)
 
 **⚙️ What the system is doing.** Filter pump, heating, fresh water refill, gutter cleaning and half load, as they
 happen. Automate around them: get a message when the heating starts, or count how long the fresh water ran.
@@ -94,7 +96,7 @@ The control entities appear at once. Turn the option off and they are gone again
 > Controls switch real equipment at the pool, also from automations, scripts and voice assistants. Think about who
 > can trigger them before you allow them.
 
-<!-- Screenshot: the options dialog with "Allow controls". -->
+![The options dialog: controller at 127.0.0.1, a note that controls switch real equipment and never the pool cover, and the checkbox Allow controls.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/options.png)
 
 ## Entities
 
@@ -136,6 +138,8 @@ Only with [**Allow controls**](#allow-controls).
 
 `ospa_compactcontrol.save_light_scene` stores new colors in one of the six scenes. It neither selects the scene nor
 switches the light on. Only with DMX light control and with controls allowed.
+
+![The light's dialog: on, with the effect Scene 3.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/light.png)
 
 | Field | Value |
 |---|---|
@@ -272,6 +276,7 @@ uv sync
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
 scripts/develop --simulator   # Home Assistant on http://localhost:8123 with a simulated controller
+uv run scripts/screenshots.py   # the README's screenshots, from a Home Assistant that only knows the simulator
 ```
 
 See [AGENTS.md](AGENTS.md) for the layout and the rules, and the
