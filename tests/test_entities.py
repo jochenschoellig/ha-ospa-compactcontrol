@@ -1,6 +1,7 @@
 """Sensors and binary sensors with the simulator's values."""
 
 import asyncio
+from unittest.mock import patch
 
 import pytest
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -116,4 +117,35 @@ async def test_entities_and_registry(
     assert "gutter_cleaning" not in keys  # the simulated installation has no surge tank
     rare = entity_registry.async_get("binary_sensor.schwimmbad_electrolysis_2_fault")
     assert rare.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    await unload(hass, entry)
+
+
+async def test_target_redox_only_with_redox_control(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, simulator, mock_entry_data
+) -> None:
+    """The simulated installation has no redox control: no target redox, also no stale one."""
+    entry = MockConfigEntry(domain=DOMAIN, data=mock_entry_data(simulator()))
+    entry.add_to_hass(hass)
+    stale = entity_registry.async_get_or_create(
+        "sensor", DOMAIN, f"{entry.entry_id}_target_redox", config_entry=entry
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entity_registry.async_get(stale.entity_id) is None
+    assert hass.states.get("sensor.schwimmbad_redox") is not None
+    await unload(hass, entry)
+
+
+async def test_reloads_when_redox_control_changes(
+    hass: HomeAssistant, simulator, mock_entry_data
+) -> None:
+    """Switching redox control on at the controller changes which entities exist."""
+    entry = await setup(hass, mock_entry_data(simulator()))
+    client = entry.runtime_data.client
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        # A value that did not change does not reload.
+        client._handle({"m_Redoxregelung": False})
+        reload.assert_not_called()
+        client._handle({"m_Redoxregelung": True})
+        reload.assert_called_once_with(entry.entry_id)
     await unload(hass, entry)

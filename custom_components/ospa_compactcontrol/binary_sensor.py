@@ -7,12 +7,12 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import SETTLING, OspaConfigEntry, OspaCoordinator
-from .entity import OspaEntity, OspaEntityDescription
+from .entity import OspaEntity, OspaEntityDescription, async_remove_missing
 from .ospa import DATAPOINTS
 
 PARALLEL_UPDATES = 0
@@ -73,6 +73,7 @@ async def async_setup_entry(
 ) -> None:
     """Add the binary sensors of a controller."""
     coordinator = entry.runtime_data
+    async_remove_missing(hass, coordinator, Platform.BINARY_SENSOR, STATES + PROBLEMS)
     entities: list[BinarySensorEntity] = [
         OspaBinarySensor(coordinator, description)
         for description in STATES + PROBLEMS

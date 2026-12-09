@@ -13,6 +13,7 @@ from homeassistant.helpers.event import async_call_later
 
 from .const import CONF_CONTROLS, DEFAULT_NAME, DOMAIN, MANUFACTURER, MODEL
 from .ospa import (
+    BY_KEY,
     Command,
     OspaClient,
     OspaCommandNotAllowedError,
@@ -48,6 +49,8 @@ class OspaCoordinator:
         self.water_values_settling = False
         self._settling = SettlingTracker()
         self._cancel_settling_check: CALLBACK_TYPE | None = None
+        # Datapoints that decided which entities exist, with the value they had then.
+        self._equipment: dict[str, bool] = {}
 
     async def async_start(self) -> None:
         """Connect and read the full state. Raises the client's errors."""
@@ -112,6 +115,17 @@ class OspaCoordinator:
         return info
 
     @callback
+    def has(self, key: str) -> bool:
+        """True if the boolean datapoint `key` (English key) is true, e.g. `has_light`.
+
+        For deciding which entities to create. When such a datapoint changes later, for example
+        when redox control is switched on at the controller, the entry is reloaded.
+        """
+        value = self.client.get(key) is True
+        self._equipment[BY_KEY[key].name] = value
+        return value
+
+    @callback
     def async_add_listener(
         self, datapoints: frozenset[str], update: CALLBACK_TYPE
     ) -> CALLBACK_TYPE:
@@ -133,6 +147,13 @@ class OspaCoordinator:
 
     @callback
     def _on_state(self, changes: dict[str, Any]) -> None:
+        if any(
+            name in changes and changes[name] is not None and (changes[name] is True) != value
+            for name, value in self._equipment.items()
+        ):
+            self._equipment.clear()
+            self.hass.config_entries.async_schedule_reload(self.entry.entry_id)
+            return
         self._dispatch(changes)
         if not SETTLING_INPUTS.isdisjoint(changes):
             self._settling.observe(self.client.state, time.monotonic())

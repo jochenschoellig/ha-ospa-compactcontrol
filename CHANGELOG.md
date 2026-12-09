@@ -13,7 +13,9 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
   Ospa-CompactControl Web S API documentation.
 - Setup by address and password, or found automatically through DHCP; reauthentication and reconfiguration.
 - Sensors for water temperature, pH, redox and chlorine (unavailable while the filter pump is off and the probes do
-  not measure) and the targets for pH, redox and chlorine.
+  not measure) and the targets for pH, redox and chlorine. The redox target exists only while the controller
+  regulates by redox; entities of equipment the installation does not have are not created, and the integration
+  reloads when that changes at the controller.
 - Binary sensors for filter pump, heating (“Heating”/“Off”), fresh water refill, gutter cleaning, half load, collective fault and
   warning, and every single fault and warning (diagnostic entities).
 - Sensor “Filter mode”: on, off or timer program, as set on the controller's display.

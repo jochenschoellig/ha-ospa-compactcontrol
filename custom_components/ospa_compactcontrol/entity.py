@@ -1,5 +1,6 @@
 """Base class of all entities: one datapoint of the controller each."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
@@ -7,6 +8,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity, EntityDescription
 
+from .const import DOMAIN
 from .coordinator import OspaCoordinator
 from .ospa import BY_KEY
 
@@ -18,12 +20,11 @@ class OspaEntityDescription(EntityDescription):
     """`key` is the datapoint's English key from the API catalog; it is also the translation key.
 
     water_value: only available while the probes measure (`water_values_valid`).
-    available_with: the key of a boolean datapoint that must be true, e.g. `redox_control`.
-    exists_with: the key of a boolean datapoint that must be true for the entity to be created.
+    exists_with: the key of a boolean datapoint that must be true for the entity to be created,
+    e.g. `has_light` or `redox_control`. The entry reloads when it changes.
     """
 
     water_value: bool = False
-    available_with: str | None = None
     exists_with: str | None = None
 
 
@@ -45,17 +46,12 @@ class OspaEntity(Entity):
         watched = {self._datapoint}
         if description.water_value:
             watched.add(WATER_VALUES_VALID)
-        if description.available_with:
-            watched.add(BY_KEY[description.available_with].name)
         self._watched = frozenset(watched)
 
     @staticmethod
     def exists(coordinator: OspaCoordinator, description: OspaEntityDescription) -> bool:
         """True if the installation has what the entity shows."""
-        return (
-            description.exists_with is None
-            or coordinator.client.get(description.exists_with) is True
-        )
+        return description.exists_with is None or coordinator.has(description.exists_with)
 
     @property
     def value(self) -> Any:
@@ -66,14 +62,11 @@ class OspaEntity(Entity):
     def available(self) -> bool:
         """Unavailable while disconnected, and water values while the probes do not measure."""
         client = self.coordinator.client
-        description = self.entity_description
+        water_value = self.entity_description.water_value
         return (
             client.connected
             and self.value is not None
-            and (not description.water_value or client.state.get(WATER_VALUES_VALID) is True)
-            and (
-                description.available_with is None or client.get(description.available_with) is True
-            )
+            and (not water_value or client.state.get(WATER_VALUES_VALID) is True)
         )
 
     async def async_added_to_hass(self) -> None:
@@ -97,3 +90,23 @@ def async_controls_allowed(hass: HomeAssistant, coordinator: OspaCoordinator, do
         if entry.domain == domain:
             registry.async_remove(entry.entity_id)
     return False
+
+
+@callback
+def async_remove_missing(
+    hass: HomeAssistant,
+    coordinator: OspaCoordinator,
+    domain: str,
+    descriptions: Iterable[OspaEntityDescription],
+) -> None:
+    """Remove the entities of `descriptions` the installation no longer has.
+
+    So an entity of equipment that was removed, or of redox control that was switched off, does
+    not stay behind as an entity the integration no longer provides.
+    """
+    registry = er.async_get(hass)
+    for description in descriptions:
+        if not OspaEntity.exists(coordinator, description):
+            unique_id = f"{coordinator.entry.entry_id}_{description.key}"
+            if entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id):
+                registry.async_remove(entity_id)

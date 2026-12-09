@@ -9,12 +9,12 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfElectricPotential, UnitOfTemperature
+from homeassistant.const import Platform, UnitOfElectricPotential, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import OspaConfigEntry
-from .entity import OspaEntity, OspaEntityDescription
+from .entity import OspaEntity, OspaEntityDescription, async_remove_missing
 
 MILLIGRAMS_PER_LITER = "mg/L"
 
@@ -65,7 +65,7 @@ SENSORS: tuple[OspaSensorEntityDescription, ...] = (
         key="target_redox",
         native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
         suggested_display_precision=0,
-        available_with="redox_control",
+        exists_with="redox_control",
     ),
     OspaSensorEntityDescription(
         key="target_chlorine",
@@ -92,6 +92,7 @@ async def async_setup_entry(
 ) -> None:
     """Add the sensors of a controller."""
     coordinator = entry.runtime_data
+    async_remove_missing(hass, coordinator, Platform.SENSOR, SENSORS)
     async_add_entities(
         [
             *(

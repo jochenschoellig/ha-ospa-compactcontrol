@@ -17,7 +17,12 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import OspaConfigEntry, OspaCoordinator
-from .entity import OspaEntity, OspaEntityDescription, async_controls_allowed
+from .entity import (
+    OspaEntity,
+    OspaEntityDescription,
+    async_controls_allowed,
+    async_remove_missing,
+)
 from .ospa import BY_KEY, save_light_scene, select_light_scene, set_light
 
 PARALLEL_UPDATES = 1
@@ -43,9 +48,10 @@ async def async_setup_entry(
 ) -> None:
     """Add the light if the installation has one and controls are allowed."""
     coordinator = entry.runtime_data
-    if async_controls_allowed(hass, coordinator, Platform.LIGHT) and OspaEntity.exists(
-        coordinator, LIGHT
-    ):
+    if not async_controls_allowed(hass, coordinator, Platform.LIGHT):
+        return
+    async_remove_missing(hass, coordinator, Platform.LIGHT, [LIGHT])
+    if OspaEntity.exists(coordinator, LIGHT):
         async_add_entities([OspaLight(coordinator, LIGHT)])
 
 
@@ -63,7 +69,7 @@ class OspaLight(OspaEntity, LightEntity):
     def __init__(self, coordinator: OspaCoordinator, description: OspaLightEntityDescription):
         """Set up the light; the scenes only with DMX."""
         super().__init__(coordinator, description)
-        self._has_scenes = coordinator.client.get(HAS_DMX) is True
+        self._has_scenes = coordinator.has(HAS_DMX)
         if self._has_scenes:
             self._attr_supported_features = LightEntityFeature.EFFECT
             self._attr_effect_list = SCENES
