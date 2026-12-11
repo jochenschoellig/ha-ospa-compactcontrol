@@ -117,6 +117,9 @@
       "water_values_valid": {
         "name": "Water values valid"
       },
+      "filter_backwash": {
+        "name": "Filter backwash"
+      },
       "water_values_settling": {
         "name": "Water values settling"
       },

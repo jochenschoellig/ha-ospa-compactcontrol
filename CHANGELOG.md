@@ -18,6 +18,8 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
   reloads when that changes at the controller.
 - Binary sensors for filter pump, heating (“Heating”/“Off”), fresh water refill, gutter cleaning, half load, collective fault and
   warning, and every single fault and warning (diagnostic entities).
+- Binary sensor “Filter backwash”: on while a filter backwash runs, recognized from the water values turning invalid
+  while the pump keeps running. The water values after a backwash no longer count as settling.
 - Sensor “Filter mode”: on, off or timer program, as set on the controller's display.
 - Binary sensor “Water values settling”: on after a pump start until the water values have settled. The water value
   sensors keep showing the values meanwhile.

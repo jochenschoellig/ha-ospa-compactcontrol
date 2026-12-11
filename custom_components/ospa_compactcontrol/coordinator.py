@@ -14,6 +14,7 @@ from homeassistant.helpers.event import async_call_later
 from .const import CONF_CONTROLS, DEFAULT_NAME, DOMAIN, MANUFACTURER, MODEL
 from .ospa import (
     BY_KEY,
+    BackwashTracker,
     Command,
     OspaClient,
     OspaCommandNotAllowedError,
@@ -28,6 +29,8 @@ type OspaConfigEntry = ConfigEntry[OspaCoordinator]
 # Listeners watching this name are updated when `water_values_settling` changes. It is derived
 # by the integration, not a datapoint of the controller.
 SETTLING = "water_values_settling"
+# The same for `filter_backwash`, derived from the water values and the pump.
+BACKWASH = "filter_backwash"
 
 
 class OspaCoordinator:
@@ -47,7 +50,8 @@ class OspaCoordinator:
         self._listeners: list[tuple[frozenset[str], CALLBACK_TYPE]] = []
         self._remove_client_listeners: list[Callable[[], None]] = []
         self.water_values_settling = False
-        self._settling = SettlingTracker()
+        self.backwash = BackwashTracker()
+        self._settling = SettlingTracker(backwash=self.backwash)
         self._cancel_settling_check: CALLBACK_TYPE | None = None
         # Datapoints that decided which entities exist, with the value they had then.
         self._equipment: dict[str, bool] = {}
@@ -156,14 +160,17 @@ class OspaCoordinator:
             return
         self._dispatch(changes)
         if not SETTLING_INPUTS.isdisjoint(changes):
+            backwash = self.backwash.running
             self._settling.observe(self.client.state, time.monotonic())
+            if self.backwash.running != backwash:
+                self._dispatch(frozenset({BACKWASH}))
             self._check_settling()
 
     @callback
     def _on_connection(self, connected: bool) -> None:
         if not connected:
             # A pump start may be missed while disconnected: start over.
-            self._settling.reset()
+            self._settling.reset()  # resets the backwash tracker too
             self._stop_settling_check()
             self.water_values_settling = False
         for _, update in list(self._listeners):

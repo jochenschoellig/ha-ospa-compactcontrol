@@ -11,7 +11,7 @@ from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import SETTLING, OspaConfigEntry, OspaCoordinator
+from .coordinator import BACKWASH, SETTLING, OspaConfigEntry, OspaCoordinator
 from .entity import OspaEntity, OspaEntityDescription, async_remove_missing
 from .ospa import DATAPOINTS
 
@@ -80,6 +80,7 @@ async def async_setup_entry(
         if OspaEntity.exists(coordinator, description)
     ]
     entities.append(OspaSettlingBinarySensor(coordinator))
+    entities.append(OspaBackwashBinarySensor(coordinator))
     async_add_entities(entities)
 
 
@@ -126,4 +127,40 @@ class OspaSettlingBinarySensor(BinarySensorEntity):
         """Follow the coordinator's settling state."""
         self.async_on_remove(
             self.coordinator.async_add_listener(frozenset({SETTLING}), self.async_write_ha_state)
+        )
+
+
+class OspaBackwashBinarySensor(BinarySensorEntity):
+    """On while the filter backwash runs.
+
+    Derived by the integration (see `ospa/backwash.py`), not a datapoint: the controller reports
+    no backwash and keeps its schedule to itself. The water value sensors are unavailable
+    meanwhile, because the values are invalid.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_device_class = BinarySensorDeviceClass.RUNNING
+    _attr_translation_key = BACKWASH
+
+    def __init__(self, coordinator: OspaCoordinator) -> None:
+        """Set up the entity."""
+        self.coordinator = coordinator
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_{BACKWASH}"
+        self._attr_device_info = coordinator.device_info
+
+    @property
+    def available(self) -> bool:
+        """Unavailable while disconnected."""
+        return self.coordinator.client.connected
+
+    @property
+    def is_on(self) -> bool:
+        """True while the backwash runs."""
+        return self.coordinator.backwash.running
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the coordinator's backwash state."""
+        self.async_on_remove(
+            self.coordinator.async_add_listener(frozenset({BACKWASH}), self.async_write_ha_state)
         )
