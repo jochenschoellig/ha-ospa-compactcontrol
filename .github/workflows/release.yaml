@@ -1,0 +1,45 @@
+name: Release
+
+# HACS installs the ZIP attached to each release (`zip_release` in hacs.json), so GitHub counts the
+# downloads per release. Run it by hand to attach the ZIP to an older release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release to attach the ZIP to, e.g. v0.1.0b1
+        required: true
+
+permissions: {}
+
+jobs:
+  zip:
+    name: Attach ZIP
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - name: Version matches the tag
+        run: |
+          version=$(jq -r .version custom_components/ospa_compactcontrol/manifest.json)
+          if [ "v$version" != "$TAG" ]; then
+            echo "manifest.json has version $version, the tag is $TAG"
+            exit 1
+          fi
+      - name: Build the ZIP
+        # The files of the integration at the top level, as HACS expects.
+        working-directory: custom_components/ospa_compactcontrol
+        run: |
+          find . -name __pycache__ -prune -o -type f -print | sort \
+            | zip -X -q "$GITHUB_WORKSPACE/ospa_compactcontrol.zip" -@
+          unzip -l "$GITHUB_WORKSPACE/ospa_compactcontrol.zip"
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" ospa_compactcontrol.zip --clobber --repo "$GITHUB_REPOSITORY"

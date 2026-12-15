@@ -126,6 +126,9 @@ Language: English for code, comments, commits and documentation.
   controls, off by default (maintainer's decision, 2026-12-15). Pre-releases: the version in `manifest.json` is
   `X.Y.ZbN`, the tag `vX.Y.ZbN`, published with `--prerelease`; `CHANGELOG.md` keeps the changes under
   `[Unreleased]` until the final release.
+- Every published release gets `ospa_compactcontrol.zip` attached by `.github/workflows/release.yaml` (it checks
+  that `manifest.json` matches the tag). HACS installs that ZIP (`zip_release` in `hacs.json`), so GitHub counts
+  downloads per release; they include updates and repeated downloads.
 - Controls: target temperature (`number`), light (`light`, scenes as effects), filter pump override (`select`:
   program, on, off; only while `filter_mode` is 2), action `save_light_scene` (scene colors are saved through
   an action, not a color picker on the light: in Home Assistant a color means “shine like this now”, and

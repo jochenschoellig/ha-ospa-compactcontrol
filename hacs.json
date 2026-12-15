@@ -1,4 +1,6 @@
 {
   "name": "Ospa-CompactControl Web S",
-  "homeassistant": "2026.3.0"
+  "homeassistant": "2026.3.0",
+  "zip_release": true,
+  "filename": "ospa_compactcontrol.zip"
 }
