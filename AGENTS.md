@@ -122,8 +122,10 @@ Language: English for code, comments, commits and documentation.
   temperature, light with scenes, filter pump override, action `save_light_scene`); the filter mode sensor. Entity unique ids use the entry id, never the MAC address.
 - Testing at home: first `scripts/develop` on a Mac, then GitHub pre-releases installed on the maintainer's
   Home Assistant through the Marketplace (custom repository).
-- Next: pre-release 0.1.0b1 on the maintainer's Home Assistant, then 0.1.0. Open: whether 0.1.0 includes the
-  controls (proposal: yes, they are off by default).
+- Next: pre-release 0.1.0b1 (2026-12-15) on the maintainer's Home Assistant, then 0.1.0. 0.1.0 includes the
+  controls, off by default (maintainer's decision, 2026-12-15). Pre-releases: the version in `manifest.json` is
+  `X.Y.ZbN`, the tag `vX.Y.ZbN`, published with `--prerelease`; `CHANGELOG.md` keeps the changes under
+  `[Unreleased]` until the final release.
 - Controls: target temperature (`number`), light (`light`, scenes as effects), filter pump override (`select`:
   program, on, off; only while `filter_mode` is 2), action `save_light_scene` (scene colors are saved through
   an action, not a color picker on the light: in Home Assistant a color means “shine like this now”, and
