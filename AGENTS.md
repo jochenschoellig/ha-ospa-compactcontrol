@@ -118,7 +118,8 @@ Language: English for code, comments, commits and documentation.
 
 - Done: client (`ospa/`); config flow (host, password, reauth, reconfigure; DHCP discovery on hostname
   `ospamessstation*` with the MAC address as unique id, set later for entries added by address); coordinator;
-  read-only sensors and binary sensors; the settling hint; diagnostics; controls behind the option (target
+  read-only sensors and binary sensors; the settling hint; the filter backwash (`ospa/backwash.py`, recognized: water values invalid while the pump
+  runs; no pump start for the settling hint); diagnostics; controls behind the option (target
   temperature, light with scenes, filter pump override, action `save_light_scene`); the filter mode sensor. Entity unique ids use the entry id, never the MAC address.
 - Testing at home: first `scripts/develop` on a Mac, then GitHub pre-releases installed on the maintainer's
   Home Assistant through the Marketplace (custom repository).

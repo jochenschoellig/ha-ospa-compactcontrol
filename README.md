@@ -29,8 +29,8 @@ how your pool behaves.
 
 ![History of a pump start: the filter pump starts running, the water temperature climbs within two minutes from 21 °C to its steady value, and Water values settling is on from the start until the values are steady three minutes later.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/history.png)
 
-**⚙️ What the system is doing.** Filter pump, heating, fresh water refill, gutter cleaning and half load, as they
-happen. Automate around them: get a message when the heating starts, or count how long the fresh water ran.
+**⚙️ What the system is doing.** Filter pump, filter backwash, heating, fresh water refill, gutter cleaning and half
+load, as they happen. Automate around them: get a message when the heating starts, or count how long the fresh water ran.
 
 **🚨 Every fault and warning.** One **Fault** and one **Warning** for the dashboard, plus all 42 single ones on the
 device page: leak detected, dry-run protection, chlorine supply low, pH minus empty and the rest.
@@ -105,7 +105,7 @@ The control entities appear at once. Turn the option off and they are gone again
 | Entity | Shows |
 |---|---|
 | Water temperature, pH, Redox, Chlorine | The measured values; unavailable while the filter pump is off |
-| Target pH, Target redox, Target chlorine | The targets set on the controller. Target redox only with redox control |
+| Target pH, Target redox, Target chlorine | The targets set on the controller. Target redox only while the controller regulates by redox |
 | Water values valid | Whether the probes measure right now (diagnostic) |
 | Water values settling | On after a pump start until the values are steady |
 
@@ -114,6 +114,7 @@ The control entities appear at once. Turn the option off and they are gone again
 | Entity | Shows |
 |---|---|
 | Filter pump | Running or not |
+| Filter backwash | On while the filter backwash runs, recognized from the water values (see below) |
 | Filter mode | **On**, **Off** or **Timer program**, as set on the controller's display |
 | Heating | Heating or off |
 | Fresh water refill | The fresh water valve is open |
@@ -208,6 +209,9 @@ If the connection drops, the entities become unavailable and the integration rec
   acknowledging alarms (a person at the pool should decide that).
 - **Four connections at most.** The controller accepts four at a time, including its web app in a browser and other
   apps. Home Assistant uses one per controller.
+- **Filter backwash** is recognized, not reported: the controller has no datapoint for it, and the schedule set on
+  its display is not readable. The sensor is on while the water values are invalid although the filter pump keeps
+  running, which is how a backwash shows (about three minutes).
 - **Scene names** are always **Scene 1** to **Scene 6**: the controller does not report the names its web app shows.
 - **Firmware.** Developed and tested with one installation. Other firmware versions may report other values; please
   [open an issue](https://github.com/jochenschoellig/ha-ospa-compactcontrol/issues) with your diagnostics if

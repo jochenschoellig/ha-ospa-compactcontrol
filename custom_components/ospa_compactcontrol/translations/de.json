@@ -117,6 +117,9 @@
       "water_values_valid": {
         "name": "Wasserwerte gültig"
       },
+      "filter_backwash": {
+        "name": "Filterrückspülung"
+      },
       "water_values_settling": {
         "name": "Wasserwerte pendeln sich ein"
       },

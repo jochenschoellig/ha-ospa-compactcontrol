@@ -21,6 +21,7 @@ FILTER_PUMP = "binary_sensor.schwimmbad_filter_pump"
 FAULT = "binary_sensor.schwimmbad_fault"
 SETTLING = "binary_sensor.schwimmbad_water_values_settling"
 FILTER_MODE = "sensor.schwimmbad_filter_mode"
+BACKWASH = "binary_sensor.schwimmbad_filter_backwash"
 
 
 async def setup(hass: HomeAssistant, data: dict) -> MockConfigEntry:
@@ -148,4 +149,21 @@ async def test_reloads_when_redox_control_changes(
         reload.assert_not_called()
         client._handle({"m_Redoxregelung": True})
         reload.assert_called_once_with(entry.entry_id)
+    await unload(hass, entry)
+
+
+async def test_backwash(hass: HomeAssistant, simulator, mock_entry_data) -> None:
+    """The simulated pump runs; the controller makes the values invalid as for a backwash."""
+    entry = await setup(hass, mock_entry_data(simulator(summer=True)))
+    await wait_for_state(hass, FILTER_PUMP, lambda s: s.state == STATE_ON)
+    assert hass.states.get(BACKWASH).state == STATE_OFF
+    client = entry.runtime_data.client
+    client._handle({"m_WasserwerteGueltig": False})
+    await hass.async_block_till_done()
+    assert hass.states.get(BACKWASH).state == STATE_ON
+    assert hass.states.get(WATER_TEMPERATURE).state == STATE_UNAVAILABLE
+    client._handle({"m_WasserwerteGueltig": True})
+    await hass.async_block_till_done()
+    assert hass.states.get(BACKWASH).state == STATE_OFF
+    assert hass.states.get(SETTLING).state == STATE_OFF
     await unload(hass, entry)

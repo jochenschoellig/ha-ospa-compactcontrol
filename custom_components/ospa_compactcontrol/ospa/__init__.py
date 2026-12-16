@@ -4,6 +4,7 @@ This package must not import Home Assistant, so it can become a library of its o
 Protocol documentation: https://github.com/jochenschoellig/ospa-compactcontrol-api
 """
 
+from .backwash import BackwashTracker
 from .client import OspaClient
 from .commands import (
     Command,
@@ -30,6 +31,7 @@ __all__ = [
     "BY_KEY",
     "BY_NAME",
     "DATAPOINTS",
+    "BackwashTracker",
     "Command",
     "Corridor",
     "Datapoint",

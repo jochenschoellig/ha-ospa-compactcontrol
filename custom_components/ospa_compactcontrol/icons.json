@@ -52,6 +52,9 @@
           "on": "mdi:test-tube"
         }
       },
+      "filter_backwash": {
+        "default": "mdi:water-sync"
+      },
       "water_values_settling": {
         "default": "mdi:check-circle-outline",
         "state": {
