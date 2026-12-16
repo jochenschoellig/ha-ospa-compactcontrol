@@ -3,6 +3,7 @@
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.ospa_compactcontrol.const import DOMAIN
@@ -47,3 +48,20 @@ async def test_wrong_password_starts_reauth(
     assert entry.state is ConfigEntryState.SETUP_ERROR
     flows = hass.config_entries.flow.async_progress()
     assert [flow["context"]["source"] for flow in flows] == ["reauth"]
+
+
+@pytest.mark.parametrize("mac", [None, "aa:bb:cc:dd:ee:ff"])
+async def test_device_info(
+    hass: HomeAssistant, simulator, mock_entry_data, mac: str | None
+) -> None:
+    """The MAC address is a connection of the device only when the entry knows it."""
+    entry = MockConfigEntry(domain=DOMAIN, data=mock_entry_data(simulator()), unique_id=mac)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    # Checked in the device registry: it reads DeviceInfo as a TypedDict and as a dataclass.
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.identifiers == {(DOMAIN, entry.entry_id)}
+    expected = {(dr.CONNECTION_NETWORK_MAC, mac)} if mac else set()
+    assert device.connections == expected

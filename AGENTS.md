@@ -123,8 +123,8 @@ Language: English for code, comments, commits and documentation.
   temperature, light with scenes, filter pump override, action `save_light_scene`); the filter mode sensor. Entity unique ids use the entry id, never the MAC address.
 - Testing at home: first `scripts/develop` on a Mac, then GitHub pre-releases installed on the maintainer's
   Home Assistant through the Marketplace (custom repository).
-- Next: pre-release 0.1.0b2 (2026-12-16, adds the filter backwash; 0.1.0b1 on 2026-12-15) on the maintainer's
-  Home Assistant, then 0.1.0. 0.1.0 includes the
+- Next: pre-release 0.1.0b3 (2026-12-16, fixes the deprecated `DeviceInfo` item assignment; 0.1.0b2 added the
+  filter backwash, 0.1.0b1 on 2026-12-15) on the maintainer's Home Assistant, then 0.1.0. 0.1.0 includes the
   controls, off by default (maintainer's decision, 2026-12-15). Pre-releases: the version in `manifest.json` is
   `X.Y.ZbN`, the tag `vX.Y.ZbN`, published with `--prerelease`; `CHANGELOG.md` keeps the changes under
   `[Unreleased]` until the final release.

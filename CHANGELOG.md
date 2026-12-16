@@ -30,3 +30,8 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
   speed in one of the six scenes. Only with DMX light control and with controls allowed.
 - Diagnostics without address, password or installation name.
 - English and German translations.
+
+### Fixed
+
+- No more deprecation warning in Home Assistant 2026.12 about setting `connections` of the device info; it
+  would stop working in Home Assistant 2027.12.

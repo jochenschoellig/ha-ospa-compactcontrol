@@ -107,16 +107,19 @@ class OspaCoordinator:
     @property
     def device_info(self) -> DeviceInfo:
         """The device of this config entry."""
-        info = DeviceInfo(
+        # The MAC address is known only for entries found by DHCP or updated by it later.
+        # Passed when DeviceInfo is created: setting an item afterwards is deprecated, as
+        # DeviceInfo becomes a dataclass.
+        mac = self.entry.unique_id
+        connections = {"connections": {(CONNECTION_NETWORK_MAC, mac)}} if mac else {}
+        return DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},
             manufacturer=MANUFACTURER,
             model=MODEL,
             name=self.client.get("installation_name") or DEFAULT_NAME,
             configuration_url=f"http://{self.client.host}/",
+            **connections,
         )
-        if self.entry.unique_id:
-            info["connections"] = {(CONNECTION_NETWORK_MAC, self.entry.unique_id)}
-        return info
 
     @callback
     def has(self, key: str) -> bool:
