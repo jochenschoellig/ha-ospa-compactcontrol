@@ -4,7 +4,7 @@
 water refill and every fault, straight from your Ospa-CompactControl Web S, over your own network. No cloud, no
 account, and changes arrive the moment the controller reports them.
 
-[![Latest release](https://img.shields.io/github/v/release/jochenschoellig/ha-ospa-compactcontrol?include_prereleases)](https://github.com/jochenschoellig/ha-ospa-compactcontrol/releases)
+[![Latest release](https://img.shields.io/github/v/release/jochenschoellig/ha-ospa-compactcontrol)](https://github.com/jochenschoellig/ha-ospa-compactcontrol/releases)
 [![Tests](https://github.com/jochenschoellig/ha-ospa-compactcontrol/actions/workflows/tests.yaml/badge.svg)](https://github.com/jochenschoellig/ha-ospa-compactcontrol/actions/workflows/tests.yaml)
 [![Home Assistant 2026.3 or newer](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-41bdf5.svg)](#get-it)
 

@@ -5,6 +5,10 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
+The first release.
+
 ### Added
 
 - Asyncio client for the controller's WebSocket API: login, heartbeat, full state and changes, reconnect, periodic
@@ -31,7 +35,5 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 - Diagnostics without address, password or installation name.
 - English and German translations.
 
-### Fixed
-
-- No more deprecation warning in Home Assistant 2026.12 about setting `connections` of the device info; it
-  would stop working in Home Assistant 2027.12.
+[Unreleased]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/releases/tag/v0.1.0
