@@ -64,9 +64,13 @@ You need:
 <!-- ha-marketplace:exclude-start -->
 [![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jochenschoellig&repository=ha-ospa-compactcontrol&category=integration)
 
-1. Select the button above, or open the Marketplace (HACS on Home Assistant 2026.10 and older) and search for
-   **Ospa-CompactControl Web S**.
+1. Select the button above. Without it: open the Marketplace (HACS on Home Assistant 2026.10 and older), select
+   **⋮** > **Custom repositories**, add `https://github.com/jochenschoellig/ha-ospa-compactcontrol` with the type
+   **Integration**, then open **Ospa-CompactControl Web S**.
 2. Select **Download**, then restart Home Assistant.
+
+The integration is waiting to be added to the Marketplace catalog. After that, searching the Marketplace for
+**Ospa-CompactControl Web S** finds it, without adding the repository first.
 <!-- ha-marketplace:exclude-end -->
 
 ## Set it up
