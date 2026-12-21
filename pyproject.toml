@@ -7,7 +7,7 @@ requires-python = ">=3.14.2"
 dependencies = []
 
 [dependency-groups]
-test = ["pytest-homeassistant-custom-component==0.13.375"]
+test = ["pytest-homeassistant==2026.12.3"]
 lint = ["ruff==0.17.6"]
 dev = [{ include-group = "test" }, { include-group = "lint" }]
 
@@ -20,6 +20,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "-p no:respx"
 
 [tool.ruff]
 target-version = "py314"

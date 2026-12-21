@@ -12,14 +12,14 @@ from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_ON, STATE_UNAVA
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.ospa_compactcontrol.const import CONF_CONTROLS, DOMAIN
 from custom_components.ospa_compactcontrol.ospa import set_light
 
 from .test_entities import wait_for_state
 
-pytestmark = pytest.mark.usefixtures("enable_custom_integrations", "socket_enabled")
+pytestmark = pytest.mark.usefixtures("socket_enabled")
 
 TARGET = "number.schwimmbad_target_temperature"
 LIGHT = "light.schwimmbad_light"

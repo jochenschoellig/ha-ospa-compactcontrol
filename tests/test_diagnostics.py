@@ -2,14 +2,14 @@
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.ospa_compactcontrol.const import DOMAIN
 from custom_components.ospa_compactcontrol.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
-pytestmark = pytest.mark.usefixtures("enable_custom_integrations", "socket_enabled")
+pytestmark = pytest.mark.usefixtures("socket_enabled")
 
 
 async def test_diagnostics(hass: HomeAssistant, simulator, mock_entry_data) -> None:

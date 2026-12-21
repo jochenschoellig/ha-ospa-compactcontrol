@@ -1,10 +1,16 @@
 {
   "domain": "ospa_compactcontrol",
   "name": "Ospa-CompactControl Web S",
+  "categories": [
+    "water.pools_spas"
+  ],
   "codeowners": [
     "@jochenschoellig"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "dhcp": [
     {
       "hostname": "ospamessstation*"
@@ -15,5 +21,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/jochenschoellig/ha-ospa-compactcontrol/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

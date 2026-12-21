@@ -5,6 +5,12 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-21
+
+### Changed
+
+- The Marketplace lists the integration under Water > Pools & spas, connected over the local network.
+
 ## [0.1.0] - 2026-12-21
 
 The first release.
@@ -35,5 +41,6 @@ The first release.
 - Diagnostics without address, password or installation name.
 - English and German translations.
 
-[Unreleased]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/releases/tag/v0.1.0

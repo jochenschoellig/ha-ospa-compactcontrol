@@ -1,0 +1,60 @@
+name: Bug report
+description: Something does not work as described in the README.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please check the [known limitations](https://github.com/jochenschoellig/ha-ospa-compactcontrol#known-limitations) and [troubleshooting](https://github.com/jochenschoellig/ha-ospa-compactcontrol#troubleshooting) first.
+
+        This integration is unofficial. Please do not contact Ospa about it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Integration version
+      description: Settings > Devices & services > Ospa-CompactControl Web S, or the Marketplace.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      description: Settings > About.
+      placeholder: "2026.12.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: controls
+    attributes:
+      label: Is "Allow controls" on?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: textarea
+    id: equipment
+    attributes:
+      label: Equipment of your pool
+      description: For example chlorine or redox control, electrolysis, heating, DMX light, cover. Helps to compare with the controllers tested so far.
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        On the device page select ⋮ > Download diagnostics and attach the file here. It contains no address, password or installation name, but please look through it before you share it.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log
+      description: |
+        Entries from Settings > System > Logs that mention ospa_compactcontrol. For more detail, enable debug logging on the integration's page, reproduce the problem, then disable it again.
+      render: text

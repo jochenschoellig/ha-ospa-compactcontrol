@@ -7,12 +7,12 @@ import pytest
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.ospa_compactcontrol.const import DOMAIN
 from custom_components.ospa_compactcontrol.ospa import FilterOverride, set_filter_override
 
-pytestmark = pytest.mark.usefixtures("enable_custom_integrations", "socket_enabled")
+pytestmark = pytest.mark.usefixtures("socket_enabled")
 
 # The simulator's installation is called "Schwimmbad", which names the entities.
 WATER_TEMPERATURE = "sensor.schwimmbad_water_temperature"

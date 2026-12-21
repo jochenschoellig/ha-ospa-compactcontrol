@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest something the integration could show or do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Controls are added only for commands that are documented and safe (see [Safe by design](https://github.com/jochenschoellig/ha-ospa-compactcontrol#safe-by-design)); moving the pool cover is deliberately not offered.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: What should the integration show or do, and what would you use it for?
+    validations:
+      required: true
+  - type: textarea
+    id: controller
+    attributes:
+      label: Where does the controller show it?
+      description: If you know it, where the controller's display or web app shows the value or setting.

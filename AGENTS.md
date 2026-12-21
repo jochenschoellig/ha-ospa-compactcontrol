@@ -38,7 +38,7 @@ to it. **New findings about the controller go into the API repository**, not int
 | `custom_components/ospa_compactcontrol/ospa/` | The asyncio client. **No `homeassistant` imports** (a test enforces it), so it can become a PyPI package later |
 | `ospa/datapoints.py` | **Generated** from `spec/datapoints.json`. Run `python3 scripts/sync_api.py`, never edit by hand |
 | `ospa/commands.py` | The closed list of writes. `OspaClient.write` refuses every other datapoint |
-| `tests/` | `pytest-homeassistant-custom-component`; all tests run against the simulator |
+| `tests/` | `pytest-homeassistant` (the package Home Assistant publishes; its version is the Home Assistant version tested against); all tests run against the simulator |
 | `scripts/develop` | Home Assistant for development, optionally with the simulator |
 
 ## Rules
@@ -124,11 +124,12 @@ Language: English for code, comments, commits and documentation.
 - Testing at home: GitHub pre-releases installed on the maintainer's Home Assistant through the Marketplace
   (custom repository). No local instance against the real controller any more (maintainer's decision,
   2026-12-16); `scripts/develop` only with the simulator.
-- Released: 0.1.0 (2026-12-21), the first release, with the controls off by default (maintainer's decision,
+- Released: 0.1.1 (2026-12-21: Marketplace category and connectivity); 0.1.0 (2026-12-21), the first release, with the controls off by default (maintainer's decision,
   2026-12-15); pre-releases 0.1.0b1 to 0.1.0b3 ran on the maintainer's Home Assistant before. Pre-releases: the
   version in `manifest.json` is `X.Y.ZbN`, the tag `vX.Y.ZbN`, published with `--prerelease`; `CHANGELOG.md`
   keeps the changes under `[Unreleased]` until the final release.
-- Next: submit the repository to the Marketplace catalog.
+- Next: submit the repository to the Marketplace catalog (`hacs/default`, file `integration`). Manifest
+  `categories` `water.pools_spas` and `connectivity` `network`; issue forms in `.github/ISSUE_TEMPLATE/`.
 - 1.0.0 (maintainer's decision, 2026-12-21) only when the integration ran for some weeks without a breaking change
   on at least one more installation besides the maintainer's, and the open decisions (cover, settling hint for
   chlorine and pH) are made. Until then `0.x`: entity ids, options and actions may still change.

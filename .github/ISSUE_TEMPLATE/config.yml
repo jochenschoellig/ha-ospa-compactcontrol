@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions about the controller's protocol
+    url: https://github.com/jochenschoellig/ospa-compactcontrol-api/issues
+    about: Findings about the Ospa-CompactControl Web S itself belong in the API documentation.
