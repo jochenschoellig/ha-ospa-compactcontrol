@@ -8,7 +8,7 @@ dependencies = []
 
 [dependency-groups]
 test = ["pytest-homeassistant==2026.12.3"]
-lint = ["ruff==0.17.6"]
+lint = ["ruff==0.17.8"]
 dev = [{ include-group = "test" }, { include-group = "lint" }]
 
 [tool.uv]
