@@ -122,15 +122,14 @@ Language: English for code, comments, commits and documentation.
   runs; no pump start for the settling hint); diagnostics; controls behind the option (target
   temperature, light with scenes, filter pump override, action `save_light_scene`); the filter mode sensor. Entity unique ids use the entry id, never the MAC address.
 - Testing at home: GitHub pre-releases installed on the maintainer's Home Assistant through the Marketplace
-  (custom repository). No local instance against the real controller any more (maintainer's decision,
+  (“Show beta versions”). No local instance against the real controller any more (maintainer's decision,
   2026-12-16); `scripts/develop` only with the simulator.
 - Released: 0.1.1 (2026-12-21: Marketplace category and connectivity); 0.1.0 (2026-12-21), the first release, with the controls off by default (maintainer's decision,
   2026-12-15); pre-releases 0.1.0b1 to 0.1.0b3 ran on the maintainer's Home Assistant before. Pre-releases: the
   version in `manifest.json` is `X.Y.ZbN`, the tag `vX.Y.ZbN`, published with `--prerelease`; `CHANGELOG.md`
   keeps the changes under `[Unreleased]` until the final release.
-- Marketplace catalog: submitted 2026-12-21 as hacs/default#16932 (file `integration`); reviews can take months,
-  never request one. Manifest `categories` `water.pools_spas` and `connectivity` `network`; issue forms in
-  `.github/ISSUE_TEMPLATE/`. When it is merged, change “Get it” in the README back to searching the Marketplace.
+- Marketplace catalog: added 2026-12-29 (hacs/default#16932, file `integration`). Manifest `categories`
+  `water.pools_spas` and `connectivity` `network`; issue forms in `.github/ISSUE_TEMPLATE/`.
 - 1.0.0 (maintainer's decision, 2026-12-21) only when the integration ran for some weeks without a breaking change
   on at least one more installation besides the maintainer's, and the open decisions (cover, settling hint for
   chlorine and pH) are made. Until then `0.x`: entity ids, options and actions may still change.
