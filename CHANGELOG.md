@@ -5,6 +5,8 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-29
+
 ### Fixed
 
 - Home Assistant asks for the password again when the controller refuses it after the connection was lost.
@@ -46,6 +48,7 @@ The first release.
 - Diagnostics without address, password or installation name.
 - English and German translations.
 
-[Unreleased]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/releases/tag/v0.1.0
