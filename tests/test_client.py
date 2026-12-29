@@ -164,6 +164,23 @@ async def test_reconnect_after_connection_loss(simulator, session) -> None:
     assert events == [True, False, True, False]
 
 
+async def test_password_refused_on_reconnect(simulator, session) -> None:
+    """The listeners hear of a refused password also when the connection was lost before."""
+    sim = simulator()
+    client = client_for(sim, session, reconnect_delays=(0.2,))
+    events: list[bool] = []
+    client.add_connection_listener(events.append)
+    await client.connect()
+    try:
+        sim.args += ["--password", "secret"]
+        sim.restart()
+        await wait_for(lambda: events == [True, False, False])
+        assert client.auth_failed
+        assert not client.connected
+    finally:
+        await client.close()
+
+
 async def test_refresh_reconnects_without_going_unavailable(simulator, session) -> None:
     sim = simulator()
     client = client_for(sim, session, refresh_interval=0.3)
