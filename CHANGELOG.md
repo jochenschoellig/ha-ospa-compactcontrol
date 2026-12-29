@@ -5,6 +5,11 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- Home Assistant asks for the password again when the controller refuses it after the connection was lost.
+  Before, the entities stayed unavailable until a restart or Reconfigure.
+
 ## [0.1.1] - 2026-12-21
 
 ### Changed

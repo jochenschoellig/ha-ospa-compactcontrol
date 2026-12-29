@@ -39,7 +39,8 @@ class OspaClient:
 
     `state` holds every datapoint by its German name without the m_ prefix. Listeners get each
     message's datapoints after they were merged into `state`, and every change of the
-    connection status. After a wrong password the client stops; `auth_failed` is then true.
+    connection status. After a wrong password the client stops; `auth_failed` is then true and
+    the connection listeners get False, also when the connection was already reported lost.
     """
 
     def __init__(
@@ -113,7 +114,10 @@ class OspaClient:
         return lambda: self._state_listeners.remove(listener)
 
     def add_connection_listener(self, listener: ConnectionListener) -> Callable[[], None]:
-        """Call `listener` with True or False when the connection status changes."""
+        """Call `listener` with True or False when the connection status changes.
+
+        Also with False when a reconnect is refused for the password, while already disconnected.
+        """
         self._connection_listeners.append(listener)
         return lambda: self._connection_listeners.remove(listener)
 
@@ -245,7 +249,9 @@ class OspaClient:
                     ws = await self._open()
                 except OspaAuthError:
                     _LOGGER.warning("%s refused the password, not reconnecting", self.host)
-                    self._set_connected(False)
+                    # Usually the connection was reported lost already: tell the listeners anyway,
+                    # so they see `auth_failed` and can ask for the password.
+                    self._set_connected(False, always_notify=True)
                     return
                 except OspaConnectionError as err:
                     if retry_refresh:
@@ -312,8 +318,8 @@ class OspaClient:
         for listener in list(self._state_listeners):
             listener(changes)
 
-    def _set_connected(self, connected: bool) -> None:
-        if connected == self._connected:
+    def _set_connected(self, connected: bool, *, always_notify: bool = False) -> None:
+        if connected == self._connected and not always_notify:
             return
         self._connected = connected
         for listener in list(self._connection_listeners):

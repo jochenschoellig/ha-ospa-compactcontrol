@@ -1,5 +1,7 @@
 """Setting up and unloading a config entry against the simulator."""
 
+import asyncio
+
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -48,6 +50,29 @@ async def test_wrong_password_starts_reauth(
     assert entry.state is ConfigEntryState.SETUP_ERROR
     flows = hass.config_entries.flow.async_progress()
     assert [flow["context"]["source"] for flow in flows] == ["reauth"]
+
+
+async def test_password_refused_after_connection_loss_starts_reauth(
+    hass: HomeAssistant, simulator, mock_entry_data
+) -> None:
+    """The connection drops, then the controller refuses the password: ask for it again."""
+    sim = simulator()
+    entry = MockConfigEntry(domain=DOMAIN, data=mock_entry_data(sim))
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    client = entry.runtime_data.client
+    client._reconnect_delays = (0.1,)
+
+    sim.args += ["--password", "secret"]
+    await hass.async_add_executor_job(sim.restart)
+    async with asyncio.timeout(5):
+        while not hass.config_entries.flow.async_progress():
+            await asyncio.sleep(0.05)
+    assert client.auth_failed
+    flows = hass.config_entries.flow.async_progress()
+    assert [flow["context"]["source"] for flow in flows] == ["reauth"]
+    assert await hass.config_entries.async_unload(entry.entry_id)
 
 
 @pytest.mark.parametrize("mac", [None, "aa:bb:cc:dd:ee:ff"])
