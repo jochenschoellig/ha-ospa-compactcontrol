@@ -135,7 +135,7 @@
       "key": "pool_operation",
       "group": "filter",
       "type": "boolean",
-      "description": "Pool operation on. Changes together with FilteranlageBetrieb.",
+      "description": "Pool operation on. Changed together with FilteranlageBetrieb at every recorded pump start and stop, also when the filter mode changed.",
       "inferred": true,
       "example": false
     },
@@ -144,7 +144,8 @@
       "key": "filter_mode",
       "group": "filter",
       "type": "integer",
-      "description": "Filter operating mode. 2 = timer program (the only value observed). Temporary on/off is only allowed in mode 2.",
+      "enum": {"0": "on, the pump runs continuously", "1": "off", "2": "timer program"},
+      "description": "Filter operating mode, set on the controller's display (Ein, Aus, Uhrzeit). Observed on a real controller. Temporary on/off is only allowed in mode 2. Changing to 1 resets FilterpumpeVoruebergehendSchalten to 0.",
       "example": 2
     },
     {
@@ -180,7 +181,7 @@
       "key": "heating",
       "group": "filter",
       "type": "boolean",
-      "description": "Heating is active.",
+      "description": "Heating is active. Observed only while the filter pump runs: it turns off with the pump (see docs/behavior.md, “Filter mode”).",
       "example": false
     },
     {
