@@ -24,8 +24,9 @@ pytestmark = pytest.mark.usefixtures("socket_enabled")
 TARGET = "number.schwimmbad_target_temperature"
 LIGHT = "light.schwimmbad_light"
 OVERRIDE = "select.schwimmbad_filter_pump_override"
+FILTER_MODE = "select.schwimmbad_filter_mode"
 FILTER_PUMP = "binary_sensor.schwimmbad_filter_pump"
-CONTROLS = (TARGET, LIGHT, OVERRIDE)
+CONTROLS = (TARGET, LIGHT, OVERRIDE, FILTER_MODE)
 
 
 async def setup(hass: HomeAssistant, data: dict, controls: bool) -> MockConfigEntry:
@@ -111,6 +112,33 @@ async def test_filter_pump_override(hass: HomeAssistant, simulator, mock_entry_d
     )
     assert hass.states.get(OVERRIDE).state == "off"
     await wait_for_state(hass, FILTER_PUMP, lambda s: s.state == STATE_OFF)
+    await unload(hass, entry)
+
+
+async def test_filter_mode(hass: HomeAssistant, simulator, mock_entry_data) -> None:
+    """On, off and back to the timer program; the override only exists in the timer program."""
+    entry = await setup(hass, mock_entry_data(simulator()), controls=True)
+    assert hass.states.get(FILTER_MODE).state == "program"
+    assert hass.states.get(FILTER_PUMP).state == STATE_OFF
+
+    async def select(option: str) -> None:
+        await hass.services.async_call(
+            "select",
+            "select_option",
+            {ATTR_ENTITY_ID: FILTER_MODE, ATTR_OPTION: option},
+            blocking=True,
+        )
+        assert hass.states.get(FILTER_MODE).state == option
+        assert hass.states.get("sensor.schwimmbad_filter_mode").state == option
+
+    await select("on")
+    await wait_for_state(hass, FILTER_PUMP, lambda s: s.state == STATE_ON)
+    assert hass.states.get(OVERRIDE).state == STATE_UNAVAILABLE
+    await select("off")
+    await wait_for_state(hass, FILTER_PUMP, lambda s: s.state == STATE_OFF)
+    assert hass.states.get(OVERRIDE).state == STATE_UNAVAILABLE
+    await select("program")
+    assert hass.states.get(OVERRIDE).state == "program"
     await unload(hass, entry)
 
 

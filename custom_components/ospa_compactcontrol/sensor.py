@@ -74,7 +74,7 @@ SENSORS: tuple[OspaSensorEntityDescription, ...] = (
     ),
 )
 
-# FilterBetriebsart, set on the controller's display.
+# FilterBetriebsart, set on the controller's display or, with controls allowed, through the select.
 # See the API repository, docs/behavior.md, "Filter mode".
 FILTER_MODES = {0: "on", 1: "off", 2: "program"}
 

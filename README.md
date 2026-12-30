@@ -8,7 +8,7 @@ account, and changes arrive the moment the controller reports them.
 [![Tests](https://github.com/jochenschoellig/ha-ospa-compactcontrol/actions/workflows/tests.yaml/badge.svg)](https://github.com/jochenschoellig/ha-ospa-compactcontrol/actions/workflows/tests.yaml)
 [![Home Assistant 2026.3 or newer](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-41bdf5.svg)](#get-it)
 
-![The pool's device page in Home Assistant: filter pump override, light and target temperature as controls; chlorine, fault, filter mode, filter pump, fresh water refill, half load and heating as sensors; the activity log with the pump start and the settling hint.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/device.png)
+![The pool's device page in Home Assistant: filter mode, filter pump override, light and target temperature as controls; chlorine, fault, filter mode, filter pump, fresh water refill, half load and heating as sensors; the activity log with the pump start and the settling hint.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/device.png)
 
 > [!IMPORTANT]
 > **Unofficial.** Not made, endorsed or supported by Ospa Schwimmbadtechnik. Ospa and CompactControl are trademarks
@@ -36,8 +36,8 @@ load, as they happen. Automate around them: get a message when the heating start
 device page: leak detected, dry-run protection, chlorine supply low, pH minus empty and the rest.
 
 **🎛️ Controls, when you want them.** Off by default. Allow them and you get the target temperature, the underwater
-light with its color scenes, and the filter pump on or off until the next program start. Each command counts only
-once the controller confirms it. [Allow controls](#allow-controls)
+light with its color scenes, the filter mode (on, off or timer program) and the filter pump on or off until the next
+program start. Each command counts only once the controller confirms it. [Allow controls](#allow-controls)
 
 **🔎 Found by itself.** Home Assistant finds the controller on your network and asks whether to set it up.
 
@@ -115,7 +115,7 @@ The control entities appear at once. Turn the option off and they are gone again
 |---|---|
 | Filter pump | Running or not |
 | Filter backwash | On while the filter backwash runs, recognized from the water values (see below) |
-| Filter mode | **On**, **Off** or **Timer program**, as set on the controller's display |
+| Filter mode | **On**, **Off** or **Timer program**, as set on the controller's display or with the control below |
 | Heating | Heating or off |
 | Fresh water refill | The fresh water valve is open |
 | Gutter cleaning | Running or not; only on installations with a surge tank |
@@ -131,6 +131,7 @@ Only with [**Allow controls**](#allow-controls).
 |---|---|
 | Target temperature | 3 to 38 °C in steps of 0.2 °C |
 | Light | On and off. With DMX light control the six scenes are its effects: choosing one also switches the light on |
+| Filter mode | **On** (the pump runs continuously), **Off** or **Timer program**, as on the controller's display. **Off** stops filtering, and the heating only runs while the pump runs: don't leave a pool in use switched off |
 | Filter pump override | **Timer program**, **Temporarily on** or **Temporarily off**, until the next start of the timer program. Only while the filter mode is **Timer program** |
 
 ## Actions
@@ -242,7 +243,7 @@ services**: select **Reconfigure** there and enter it.
 </details>
 
 <details>
-<summary><b>The light, target temperature or filter pump override is missing</b></summary>
+<summary><b>The light, target temperature, filter mode or filter pump override is missing</b></summary>
 
 Controls are off: [allow them](#allow-controls). The light also needs an installed underwater light, its scenes need
 DMX light control.
@@ -252,8 +253,8 @@ DMX light control.
 <summary><b>A command fails with “The controller did not confirm the command”</b></summary>
 
 The controller did not report the new value within 5 seconds. Check that it is reachable, and try again. The filter
-pump override is only allowed while the filter mode is **Timer program**; **On** and **Off** are set on the
-controller's display.
+pump override is only allowed while the filter mode is **Timer program**: set the filter mode to **Timer program**
+first.
 </details>
 
 ### Diagnostics

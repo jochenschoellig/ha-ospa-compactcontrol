@@ -120,7 +120,7 @@ Language: English for code, comments, commits and documentation.
   `ospamessstation*` with the MAC address as unique id, set later for entries added by address); coordinator;
   read-only sensors and binary sensors; the settling hint; the filter backwash (`ospa/backwash.py`, recognized: water values invalid while the pump
   runs; no pump start for the settling hint); diagnostics; controls behind the option (target
-  temperature, light with scenes, filter pump override, action `save_light_scene`); the filter mode sensor. Entity unique ids use the entry id, never the MAC address.
+  temperature, light with scenes, filter mode, filter pump override, action `save_light_scene`); the filter mode sensor. Entity unique ids use the entry id, never the MAC address.
 - Testing at home: GitHub pre-releases installed on the maintainer's Home Assistant through the Marketplace
   (“Show beta versions”). No local instance against the real controller any more (maintainer's decision,
   2026-12-16); `scripts/develop` only with the simulator.
@@ -136,7 +136,8 @@ Language: English for code, comments, commits and documentation.
 - Every published release gets `ospa_compactcontrol.zip` attached by `.github/workflows/release.yaml` (it checks
   that `manifest.json` matches the tag). HACS installs that ZIP (`zip_release` in `hacs.json`), so GitHub counts
   downloads per release; they include updates and repeated downloads.
-- Controls: target temperature (`number`), light (`light`, scenes as effects), filter pump override (`select`:
+- Controls: target temperature (`number`), light (`light`, scenes as effects), filter mode (`select` `filter_mode`:
+  on, off, program; the sensor `filter_mode` stays, also with controls), filter pump override (`select`:
   program, on, off; only while `filter_mode` is 2), action `save_light_scene` (scene colors are saved through
   an action, not a color picker on the light: in Home Assistant a color means “shine like this now”, and
   automations must not overwrite stored scenes; maintainer's decision, 2026-12-07). Not offered: the dimmer and gutter cleaning (unverified

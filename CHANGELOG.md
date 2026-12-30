@@ -5,6 +5,12 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- Control “Filter mode” (`select`, only with controls allowed): on, off or timer program, as on the controller's
+  display; before, it could only be changed there. Off stops the filter pump whatever the timer program says, and
+  with it filtering and heating. Based on version 0.6.0 of the Ospa-CompactControl Web S API documentation.
+
 ## [0.1.2] - 2026-12-29
 
 ### Fixed

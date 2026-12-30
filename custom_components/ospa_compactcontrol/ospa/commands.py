@@ -16,6 +16,14 @@ TARGET_TEMPERATURE_MAX = 38.0
 TARGET_TEMPERATURE_STEP = 0.2
 
 
+class FilterMode(IntEnum):
+    """Values of FilterBetriebsart, as “Ein”, “Aus” and “Uhrzeit” on the controller's display."""
+
+    ON = 0  # the pump runs continuously
+    OFF = 1  # the pump does not run: no filtering, no heating
+    PROGRAM = 2  # the timer program
+
+
 class FilterOverride(IntEnum):
     """Values of FilterpumpeVoruebergehendSchalten."""
 
@@ -129,6 +137,15 @@ def save_light_scene(
     )
 
 
+def set_filter_mode(mode: FilterMode) -> Command:
+    """Set the filter mode, as on the controller's display. The web app never sends this.
+
+    The controller confirms with the new mode; the pump starts or stops about 3 s later.
+    """
+    value = int(FilterMode(mode))
+    return Command("FilterBetriebsart", value, "FilterBetriebsart", value)
+
+
 def set_filter_override(override: FilterOverride) -> Command:
     """Switch the filter pump temporarily on or off, or back to the timer program.
 
@@ -146,5 +163,11 @@ def set_filter_override(override: FilterOverride) -> Command:
 
 # Every datapoint a command of this module writes. OspaClient.write refuses all others.
 ALLOWED_DATAPOINTS = frozenset(
-    {"TempSoll_1", "Uws1SchwimmbeckenEin", "AppLichtSzene", "FilterpumpeVoruebergehendSchalten"}
+    {
+        "TempSoll_1",
+        "Uws1SchwimmbeckenEin",
+        "AppLichtSzene",
+        "FilterBetriebsart",
+        "FilterpumpeVoruebergehendSchalten",
+    }
 )

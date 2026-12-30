@@ -209,6 +209,8 @@ class Controller:
             self.light_scene(value)
         elif name == "FilterpumpeVoruebergehendSchalten" and value in (0, 1, 2):
             self.filter_override(value)
+        elif name == "FilterBetriebsart" and value in (0, 1, 2) and not isinstance(value, bool):
+            self.filter_mode(value)
         elif name == "AppAbdeckung" and value in (COVER_OPEN, COVER_CLOSE, COVER_STOP):
             pressed = {0: [1, 0, 0, 0, 0, 0, 0], 3: [1, 0, 0, 1, 0, 0, 0], 5: [1, 0, 0, 0, 0, 1, 0]}
             button = 3 if value == COVER_OPEN else 5 if value == COVER_CLOSE else 0
@@ -240,12 +242,23 @@ class Controller:
                 reply["m_AppLichtBtnFarben"] = buttons[:2 + 6 * scene] + button + buttons[8 + 6 * scene:]
             self.later(0.2, reply)
 
+    def filter_mode(self, value):
+        self.broadcast({"m_FilterBetriebsart": value})
+        if value == 1 and self.state["m_FilterpumpeVoruebergehendSchalten"]:
+            self.later(1, {"m_FilterpumpeVoruebergehendSchalten": 0})
+        # The simulator has no clock: in mode 2 the pump only runs while temporarily on.
+        running = value == 0 or (value == 2 and self.state["m_FilterpumpeVoruebergehendSchalten"] == 1)
+        self.pump(running)
+
     def filter_override(self, value):
         if self.state["m_FilterBetriebsart"] != 2:
             log("  ignored: FilterBetriebsart is not 2")
             return
         self.broadcast({"m_FilterpumpeVoruebergehendSchalten": value})
         running = value == 1 if value else self.state["m_FilteranlageBetrieb"]  # 0: the simulator has no clock
+        self.pump(running)
+
+    def pump(self, running):
         if running == self.state["m_FilteranlageBetrieb"]:
             return
         self.later(2, {"m_SbEin": running, "m_FilteranlageBetrieb": running})

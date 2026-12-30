@@ -3,10 +3,12 @@
 import pytest
 
 from custom_components.ospa_compactcontrol.ospa import (
+    FilterMode,
     FilterOverride,
     OspaCommandNotAllowedError,
     save_light_scene,
     select_light_scene,
+    set_filter_mode,
     set_filter_override,
     set_light,
     set_target_temperature,
@@ -64,6 +66,21 @@ def test_filter_override_only_in_timer_mode() -> None:
     command.check({"FilterBetriebsart": 2})
     with pytest.raises(OspaCommandNotAllowedError):
         command.check({"FilterBetriebsart": 1})
+
+
+@pytest.mark.parametrize("mode", list(FilterMode))
+def test_filter_mode(mode: FilterMode) -> None:
+    command = set_filter_mode(mode)
+    assert command.datapoint == "FilterBetriebsart"
+    assert command.value == int(mode)
+    assert command.is_confirmed_by(int(mode))
+    assert not command.is_confirmed_by(True if mode == 1 else 1)
+    # Allowed in every mode: it is how a client leaves on or off for the timer program.
+    for current in FilterMode:
+        command.check({"FilterBetriebsart": int(current)})
+    assert command.datapoint in ALLOWED_DATAPOINTS
+    with pytest.raises(ValueError, match="is not a valid FilterMode"):
+        set_filter_mode(3)
 
 
 def test_no_cover_command() -> None:
