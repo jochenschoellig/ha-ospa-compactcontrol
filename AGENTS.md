@@ -124,7 +124,7 @@ Language: English for code, comments, commits and documentation.
 - Testing at home: GitHub pre-releases installed on the maintainer's Home Assistant through the Marketplace
   (“Show beta versions”). No local instance against the real controller any more (maintainer's decision,
   2026-12-16); `scripts/develop` only with the simulator.
-- Released: 0.1.2 (2026-12-29: reauthentication after a connection loss); 0.1.1 (2026-12-21: Marketplace category and connectivity); 0.1.0 (2026-12-21), the first release, with the controls off by default (maintainer's decision,
+- Released: 0.2.0 (2026-12-30: filter mode control); 0.1.2 (2026-12-29: reauthentication after a connection loss); 0.1.1 (2026-12-21: Marketplace category and connectivity); 0.1.0 (2026-12-21), the first release, with the controls off by default (maintainer's decision,
   2026-12-15); pre-releases 0.1.0b1 to 0.1.0b3 ran on the maintainer's Home Assistant before. Pre-releases: the
   version in `manifest.json` is `X.Y.ZbN`, the tag `vX.Y.ZbN`, published with `--prerelease`; `CHANGELOG.md`
   keeps the changes under `[Unreleased]` until the final release.

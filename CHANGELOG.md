@@ -5,6 +5,8 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
 ### Added
 
 - Control “Filter mode” (`select`, only with controls allowed): on, off or timer program, as on the controller's
@@ -54,7 +56,8 @@ The first release.
 - Diagnostics without address, password or installation name.
 - English and German translations.
 
-[Unreleased]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/jochenschoellig/ha-ospa-compactcontrol/releases/tag/v0.1.0
