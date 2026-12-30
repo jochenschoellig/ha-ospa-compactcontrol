@@ -30,7 +30,8 @@ how your pool behaves.
 ![History of a pump start: the filter pump starts running, the water temperature climbs within two minutes from 21 °C to its steady value, and Water values settling is on from the start until the values are steady three minutes later.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/history.png)
 
 **⚙️ What the system is doing.** Filter pump, filter backwash, heating, fresh water refill, gutter cleaning and half
-load, as they happen. Automate around them: get a message when the heating starts, or count how long the fresh water ran.
+load, as they happen. Automate around them: get a message when the heating starts, or count how long the fresh
+water ran.
 
 **🚨 Every fault and warning.** One **Fault** and one **Warning** for the dashboard, plus all 42 single ones on the
 device page: leak detected, dry-run protection, chlorine supply low, pH minus empty and the rest.
@@ -180,6 +181,26 @@ actions:
       message: >
         Pool: {{ states('sensor.pool_water_temperature') }} °C,
         pH {{ states('sensor.pool_ph') }}
+```
+
+**Stop the filter pump when a water leak sensor reports water**, for example in the equipment room. Needs
+[**Allow controls**](#allow-controls). Switch the filter mode back to **Timer program** yourself once the leak is
+fixed: an automation should not start the pump again on its own.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.equipment_room_water_leak
+    to: "on"
+actions:
+  - action: select.select_option
+    target:
+      entity_id: select.pool_filter_mode
+    data:
+      option: "off"
+  - action: notify.notify
+    data:
+      message: Water in the equipment room. The pool's filter pump is switched off.
 ```
 
 **Tell me about every fault:**
