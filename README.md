@@ -8,7 +8,7 @@ account, and changes arrive the moment the controller reports them.
 [![Tests](https://github.com/jochenschoellig/ha-ospa-compactcontrol/actions/workflows/tests.yaml/badge.svg)](https://github.com/jochenschoellig/ha-ospa-compactcontrol/actions/workflows/tests.yaml)
 [![Home Assistant 2026.3 or newer](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-41bdf5.svg)](#get-it)
 
-![The pool's device page in Home Assistant: filter pump override, light and target temperature as controls; chlorine, fault, filter mode, filter pump, fresh water refill, half load and heating as sensors; the activity log with the pump start and the settling hint.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/device.png)
+![The pool's device page in Home Assistant: filter mode, filter pump override, light and target temperature as controls; chlorine, fault, filter mode, filter pump, fresh water refill, half load and heating as sensors; the activity log with the pump start and the settling hint.](https://raw.githubusercontent.com/jochenschoellig/ha-ospa-compactcontrol/main/docs/images/device.png)
 
 > [!IMPORTANT]
 > **Unofficial.** Not made, endorsed or supported by Ospa Schwimmbadtechnik. Ospa and CompactControl are trademarks
