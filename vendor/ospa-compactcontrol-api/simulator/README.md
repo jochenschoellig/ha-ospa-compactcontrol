@@ -22,7 +22,8 @@ As documented in [docs/](../docs/):
 - Every login sends the full state to **all** connected clients; every change goes to all clients.
 - Confirms the documented commands by broadcasting the new values after about 0.25 s: target temperature, light,
   dimmer, all light scene operations (including the recalculated button colors after *save*), the filter pump
-  override (with the pump starting 2 s and the water values 3 s later), gutter cleaning, alarm acknowledgements.
+  override and the filter mode (with the pump starting 2 s and the water values 3 s later), gutter cleaning,
+  alarm acknowledgements.
 - Cover: reports only the last button pressed, every press as its own message, and the web app's stop frame clears
   the button. There is no movement to simulate, because the real controller reports none.
 - Ignores undocumented writes (it logs them), because the real controller's reaction is unknown.

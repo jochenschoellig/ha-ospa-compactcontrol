@@ -8,9 +8,11 @@ from .backwash import BackwashTracker
 from .client import OspaClient
 from .commands import (
     Command,
+    FilterMode,
     FilterOverride,
     save_light_scene,
     select_light_scene,
+    set_filter_mode,
     set_filter_override,
     set_light,
     set_target_temperature,
@@ -35,6 +37,7 @@ __all__ = [
     "Command",
     "Corridor",
     "Datapoint",
+    "FilterMode",
     "FilterOverride",
     "OspaAuthError",
     "OspaClient",
@@ -46,6 +49,7 @@ __all__ = [
     "SettlingTracker",
     "save_light_scene",
     "select_light_scene",
+    "set_filter_mode",
     "set_filter_override",
     "set_light",
     "set_target_temperature",

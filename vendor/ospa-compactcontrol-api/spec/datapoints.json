@@ -145,7 +145,7 @@
       "group": "filter",
       "type": "integer",
       "enum": {"0": "on, the pump runs continuously", "1": "off", "2": "timer program"},
-      "description": "Filter operating mode, set on the controller's display (Ein, Aus, Uhrzeit). Observed on a real controller. Temporary on/off is only allowed in mode 2. Changing to 1 resets FilterpumpeVoruebergehendSchalten to 0.",
+      "description": "Filter operating mode, as on the controller's display (Ein, Aus, Uhrzeit). Observed on a real controller. Writable, although the web app never writes it (verified). Temporary on/off is only allowed in mode 2. Changing to 1 resets FilterpumpeVoruebergehendSchalten to 0.",
       "example": 2
     },
     {

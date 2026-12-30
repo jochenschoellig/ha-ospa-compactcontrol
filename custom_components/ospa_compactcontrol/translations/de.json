@@ -279,6 +279,14 @@
       }
     },
     "select": {
+      "filter_mode": {
+        "name": "Filterbetrieb",
+        "state": {
+          "on": "Ein",
+          "off": "Aus",
+          "program": "Uhrzeit"
+        }
+      },
       "filter_pump_override": {
         "name": "Filterpumpe vorübergehend",
         "state": {

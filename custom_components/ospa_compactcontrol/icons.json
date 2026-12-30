@@ -73,6 +73,13 @@
       }
     },
     "select": {
+      "filter_mode": {
+        "default": "mdi:clock-outline",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
       "filter_pump_override": {
         "default": "mdi:pump",
         "state": {
