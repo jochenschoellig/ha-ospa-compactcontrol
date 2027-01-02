@@ -1,12 +1,14 @@
 """Sensors and binary sensors with the simulator's values."""
 
 import asyncio
+from datetime import datetime, time, timedelta
 from unittest.mock import patch
 
 import pytest
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.ospa_compactcontrol.const import DOMAIN
@@ -22,6 +24,9 @@ FAULT = "binary_sensor.schwimmbad_fault"
 SETTLING = "binary_sensor.schwimmbad_water_values_settling"
 FILTER_MODE = "sensor.schwimmbad_filter_mode"
 BACKWASH = "binary_sensor.schwimmbad_filter_backwash"
+PROGRAM = "calendar.schwimmbad_filter_program"
+NEXT_START = "sensor.schwimmbad_filter_pump_next_start"
+RUNS_UNTIL = "sensor.schwimmbad_filter_pump_runs_until"
 
 
 async def setup(hass: HomeAssistant, data: dict) -> MockConfigEntry:
@@ -166,4 +171,89 @@ async def test_backwash(hass: HomeAssistant, simulator, mock_entry_data) -> None
     await hass.async_block_till_done()
     assert hass.states.get(BACKWASH).state == STATE_OFF
     assert hass.states.get(SETTLING).state == STATE_OFF
+    await unload(hass, entry)
+
+
+def local_day(days: int) -> datetime:
+    """Local midnight, `days` from today."""
+    today = dt_util.now().date()
+    return datetime.combine(today + timedelta(days=days), time(), dt_util.get_default_time_zone())
+
+
+async def test_filter_program_calendar(hass: HomeAssistant, simulator, mock_entry_data) -> None:
+    """The simulator's program runs the pump daily 12:00-16:00."""
+    entry = await setup(hass, mock_entry_data(simulator()))
+    state = hass.states.get(PROGRAM)
+    assert state.attributes["message"] == "Filter pump"
+    response = await hass.services.async_call(
+        "calendar",
+        "get_events",
+        {"entity_id": PROGRAM, "start_date_time": local_day(1), "end_date_time": local_day(3)},
+        blocking=True,
+        return_response=True,
+    )
+    events = response[PROGRAM]["events"]
+    assert [(e["start"], e["end"], e["summary"]) for e in events] == [
+        (
+            (local_day(d) + timedelta(hours=12)).isoformat(),
+            (local_day(d) + timedelta(hours=16)).isoformat(),
+            "Filter pump",
+        )
+        for d in (1, 2)
+    ]
+    await unload(hass, entry)
+
+
+async def test_filter_program_unavailable_without_program(
+    hass: HomeAssistant, simulator, mock_entry_data
+) -> None:
+    entry = await setup(hass, mock_entry_data(simulator()))
+    coordinator = entry.runtime_data
+    coordinator.client.state["FilterLaufzeiten"] = "unknown"
+    coordinator._on_state({"FilterLaufzeiten": "unknown"})
+    await hass.async_block_till_done()
+    assert hass.states.get(PROGRAM).state == STATE_UNAVAILABLE
+    await unload(hass, entry)
+
+
+async def test_filter_pump_times(hass: HomeAssistant, simulator, mock_entry_data) -> None:
+    entry = await setup(hass, mock_entry_data(simulator()))
+    # Stopped in the timer program: the next start at 12:00, today or tomorrow.
+    noon = local_day(0) + timedelta(hours=12)
+    expected = noon if dt_util.now() < noon else noon + timedelta(days=1)
+    assert dt_util.parse_datetime(hass.states.get(NEXT_START).state) == expected
+    assert hass.states.get(RUNS_UNTIL).state == STATE_UNKNOWN
+
+    # A program with a run from an hour ago to an hour from now, pushed like a change on the
+    # display; the pump then runs by the program until its end.
+    coordinator = entry.runtime_data
+    now = dt_util.now()
+    start = max(now - timedelta(hours=1), local_day(0))
+    end = min(now + timedelta(hours=1), local_day(1))
+    seconds = [int((x - local_day(0)).total_seconds()) for x in (start, end)]
+    program = [seconds[0], seconds[1], 254, 0, 0, 0, 0, 0, 0, 2]
+    changes = {"FilterLaufzeiten": program, "FilteranlageBetrieb": True}
+    coordinator.client.state.update(changes)
+    coordinator._on_state(changes)
+    await hass.async_block_till_done()
+    assert hass.states.get(NEXT_START).state == STATE_UNKNOWN
+    assert dt_util.parse_datetime(hass.states.get(RUNS_UNTIL).state) == local_day(0) + timedelta(
+        seconds=seconds[1]
+    )
+
+    # Outside the timer program the program decides nothing.
+    changes = {"FilterBetriebsart": 0}
+    coordinator.client.state.update(changes)
+    coordinator._on_state(changes)
+    await hass.async_block_till_done()
+    assert hass.states.get(RUNS_UNTIL).state == STATE_UNKNOWN
+    await unload(hass, entry)
+
+
+async def test_filter_program_in_german(hass: HomeAssistant, simulator, mock_entry_data) -> None:
+    hass.config.language = "de"
+    entry = await setup(hass, mock_entry_data(simulator()))
+    # German entity names give German entity ids, too.
+    [state] = hass.states.async_all("calendar")
+    assert state.attributes["message"] == "Filterpumpe"
     await unload(hass, entry)

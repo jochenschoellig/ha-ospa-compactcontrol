@@ -5,6 +5,13 @@ All notable changes to this integration, following [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- Calendar “Filter program”: every run of the filter pump by the controller's timer program, for dashboards and
+  calendar triggers. Read only; changes on the controller's display arrive with the hourly refresh.
+- Sensors “Filter pump next start” and “Filter pump runs until”: when the timer program starts the stopped pump or
+  stops the running one, also after a temporary override. Unknown outside the timer program.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

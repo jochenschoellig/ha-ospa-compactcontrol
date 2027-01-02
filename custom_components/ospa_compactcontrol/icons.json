@@ -19,6 +19,12 @@
           "on": "mdi:pump",
           "off": "mdi:pump-off"
         }
+      },
+      "filter_pump_next_start": {
+        "default": "mdi:timer-play-outline"
+      },
+      "filter_pump_runs_until": {
+        "default": "mdi:timer-stop-outline"
       }
     },
     "binary_sensor": {
@@ -87,6 +93,11 @@
           "on": "mdi:pump",
           "off": "mdi:pump-off"
         }
+      }
+    },
+    "calendar": {
+      "filter_schedule": {
+        "default": "mdi:calendar-clock"
       }
     }
   },
