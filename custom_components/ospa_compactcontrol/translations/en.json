@@ -92,6 +92,12 @@
           "off": "Off",
           "program": "Timer program"
         }
+      },
+      "filter_pump_next_start": {
+        "name": "Filter pump next start"
+      },
+      "filter_pump_runs_until": {
+        "name": "Filter pump runs until"
       }
     },
     "binary_sensor": {
@@ -294,6 +300,11 @@
           "on": "Temporarily on",
           "off": "Temporarily off"
         }
+      }
+    },
+    "calendar": {
+      "filter_schedule": {
+        "name": "Filter program"
       }
     }
   },

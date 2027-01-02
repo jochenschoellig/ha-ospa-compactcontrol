@@ -120,7 +120,8 @@ Language: English for code, comments, commits and documentation.
   `ospamessstation*` with the MAC address as unique id, set later for entries added by address); coordinator;
   read-only sensors and binary sensors; the settling hint; the filter backwash (`ospa/backwash.py`, recognized: water values invalid while the pump
   runs; no pump start for the settling hint); diagnostics; controls behind the option (target
-  temperature, light with scenes, filter mode, filter pump override, action `save_light_scene`); the filter mode sensor. Entity unique ids use the entry id, never the MAC address.
+  temperature, light with scenes, filter mode, filter pump override, action `save_light_scene`); the filter mode sensor; the filter program (`ospa/schedule.py`: calendar `filter_schedule`, timestamp sensors
+  `filter_pump_next_start` and `filter_pump_runs_until`, derived keys). Entity unique ids use the entry id, never the MAC address.
 - Testing at home: GitHub pre-releases installed on the maintainer's Home Assistant through the Marketplace
   (“Show beta versions”). No local instance against the real controller any more (maintainer's decision,
   2026-12-16); `scripts/develop` only with the simulator.

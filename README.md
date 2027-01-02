@@ -33,6 +33,10 @@ how your pool behaves.
 load, as they happen. Automate around them: get a message when the heating starts, or count how long the fresh
 water ran.
 
+**🗓️ The filter program in your calendar.** The controller's timer program shows up as a calendar, one event for
+each run of the filter pump, and two sensors tell when the pump starts next and how long it runs: “starts at 12:00”,
+“runs until 14:00”. Read only: the program stays on the controller's display.
+
 **🚨 Every fault and warning.** One **Fault** and one **Warning** for the dashboard, plus all 42 single ones on the
 device page: leak detected, dry-run protection, chlorine supply low, pH minus empty and the rest.
 
@@ -117,6 +121,9 @@ The control entities appear at once. Turn the option off and they are gone again
 | Filter pump | Running or not |
 | Filter backwash | On while the filter backwash runs, recognized from the water values (see below) |
 | Filter mode | **On**, **Off** or **Timer program**, as set on the controller's display or with the control below |
+| Filter program | A calendar: every run of the filter pump by the timer program, as set on the controller. Changes on the display arrive within an hour (see [How it stays up to date](#how-it-stays-up-to-date)) |
+| Filter pump next start | When the timer program starts the stopped pump; also after **Temporarily off**. Unknown while the pump runs and outside the timer program |
+| Filter pump runs until | When the timer program stops the running pump; after **Temporarily on** the end of the next run. Unknown while the pump is off and outside the timer program |
 | Heating | Heating or off |
 | Fresh water refill | The fresh water valve is open |
 | Gutter cleaning | Running or not; only on installations with a surge tank |
@@ -203,6 +210,20 @@ actions:
       message: Water in the equipment room. The pool's filter pump is switched off.
 ```
 
+**Remind me before the filter pump starts**, with the filter program's calendar:
+
+```yaml
+triggers:
+  - trigger: calendar
+    event: start
+    entity_id: calendar.pool_filter_program
+    offset: "-0:10:00"
+actions:
+  - action: notify.notify
+    data:
+      message: The pool's filter pump starts in 10 minutes.
+```
+
 **Tell me about every fault:**
 
 ```yaml
@@ -234,6 +255,8 @@ If the connection drops, the entities become unavailable and the integration rec
 - **Filter backwash** is recognized, not reported: the controller has no datapoint for it, and the schedule set on
   its display is not readable. The sensor is on while the water values are invalid although the filter pump keeps
   running, which is how a backwash shows (about three minutes).
+- **Filter program:** the controller's clock is taken to run in Home Assistant's time zone. The filter backwash is
+  not in the calendar: its schedule is set on the display and the controller does not report it.
 - **Scene names** are always **Scene 1** to **Scene 6**: the controller does not report the names its web app shows.
 - **Firmware.** Developed and tested with one installation. Other firmware versions may report other values; please
   [open an issue](https://github.com/jochenschoellig/ha-ospa-compactcontrol/issues) with your diagnostics if

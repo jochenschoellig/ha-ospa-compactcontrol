@@ -1,6 +1,8 @@
-"""Water values, their targets and the filter mode."""
+"""Water values, their targets, the filter mode and the pump times of the timer program."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -10,11 +12,14 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import Platform, UnitOfElectricPotential, UnitOfTemperature
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_track_point_in_time
+from homeassistant.util import dt as dt_util
 
-from .coordinator import OspaConfigEntry
+from .coordinator import OspaConfigEntry, OspaCoordinator
 from .entity import OspaEntity, OspaEntityDescription, async_remove_missing
+from .ospa import schedule
 
 MILLIGRAMS_PER_LITER = "mg/L"
 
@@ -78,6 +83,10 @@ SENSORS: tuple[OspaSensorEntityDescription, ...] = (
 # See the API repository, docs/behavior.md, "Filter mode".
 FILTER_MODES = {0: "on", 1: "off", 2: "program"}
 
+# Derived by the integration from the timer program (ospa/schedule.py): not datapoints.
+NEXT_START = "filter_pump_next_start"
+RUNS_UNTIL = "filter_pump_runs_until"
+
 FILTER_MODE = OspaSensorEntityDescription(
     key="filter_mode",
     device_class=SensorDeviceClass.ENUM,
@@ -101,6 +110,8 @@ async def async_setup_entry(
                 if OspaEntity.exists(coordinator, description)
             ),
             OspaFilterModeSensor(coordinator, FILTER_MODE),
+            OspaFilterPumpTimeSensor(coordinator, NEXT_START, schedule.pump_starts),
+            OspaFilterPumpTimeSensor(coordinator, RUNS_UNTIL, schedule.pump_runs_until),
         ]
     )
 
@@ -125,3 +136,73 @@ class OspaFilterModeSensor(OspaEntity, SensorEntity):
     def native_value(self) -> str | None:
         """The mode; None for a value the API documentation does not know."""
         return FILTER_MODES.get(self.value)
+
+
+class OspaFilterPumpTimeSensor(SensorEntity):
+    """When the timer program starts the stopped pump, or stops the running one.
+
+    Unknown outside the timer program, and when the program does not decide it.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(
+        self,
+        coordinator: OspaCoordinator,
+        key: str,
+        compute: Callable[..., datetime | None],
+    ) -> None:
+        """Set up the entity; `compute` is pump_starts or pump_runs_until from ospa/schedule.py."""
+        self.coordinator = coordinator
+        self._compute = compute
+        self._attr_translation_key = key
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_{key}"
+        self._attr_device_info = coordinator.device_info
+        self._cancel_check: Callable[[], None] | None = None
+
+    @property
+    def available(self) -> bool:
+        """Unavailable while disconnected."""
+        return self.coordinator.client.connected
+
+    @property
+    def native_value(self) -> datetime | None:
+        """The time, from the program and the controller's current state."""
+        return self._compute(
+            self.coordinator.client.state, dt_util.now(), dt_util.get_default_time_zone()
+        )
+
+    @callback
+    def _async_write_ha_state(self) -> None:
+        """Write the state, and look again shortly after the time passed.
+
+        Usually the pump starting or stopping updates the sensor; this covers a pump that
+        did not follow the program.
+        """
+        super()._async_write_ha_state()
+        if self._cancel_check:
+            self._cancel_check()
+            self._cancel_check = None
+        if self.available and (value := self.native_value) is not None:
+            self._cancel_check = async_track_point_in_time(
+                self.hass, self._check, value + timedelta(minutes=1)
+            )
+
+    @callback
+    def _check(self, _now: datetime) -> None:
+        self._cancel_check = None
+        self.async_write_ha_state()
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the program, the mode, the pump and the override."""
+        self.async_on_remove(
+            self.coordinator.async_add_listener(schedule.WATCHED, self.async_write_ha_state)
+        )
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Stop looking again."""
+        if self._cancel_check:
+            self._cancel_check()
+            self._cancel_check = None

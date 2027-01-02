@@ -92,6 +92,12 @@
           "off": "Aus",
           "program": "Uhrzeit"
         }
+      },
+      "filter_pump_next_start": {
+        "name": "Nächster Start der Filterpumpe"
+      },
+      "filter_pump_runs_until": {
+        "name": "Filterpumpe läuft bis"
       }
     },
     "binary_sensor": {
@@ -294,6 +300,11 @@
           "on": "Vorübergehend ein",
           "off": "Vorübergehend aus"
         }
+      }
+    },
+    "calendar": {
+      "filter_schedule": {
+        "name": "Filterprogramm"
       }
     }
   },
